@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/l10n/locale_controller.dart';
+import '../../../core/api/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text.dart';
@@ -58,11 +59,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
       setState(() {
-        _error = errorMessageFor(
-          error,
-          strings.t('state.offline'),
-          strings.t('login.failed'),
-        );
+        final errors = error is ApiException ? error.fieldErrors : const {};
+        _error = switch (errors) {
+          {'registration_pending': _} => strings.t('register.pending'),
+          {'registration_rejected': _} => strings.t('register.rejected'),
+          _ => errorMessageFor(
+            error,
+            strings.t('state.offline'),
+            strings.t('login.failed'),
+          ),
+        };
       });
     } finally {
       if (mounted) {
@@ -195,6 +201,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             TextButton(
                               onPressed: () => context.go('/activate'),
                               child: Text(strings.t('login.activate')),
+                            ),
+                            TextButton(
+                              onPressed: () => context.go('/register'),
+                              child: Text(strings.t('register.title')),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             Text(
