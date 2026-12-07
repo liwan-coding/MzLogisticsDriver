@@ -22,7 +22,7 @@ class AuthRepository {
   Future<User> login(String identifier, String password) async {
     final envelope = await _client.post<Map<String, dynamic>>(
       ApiEndpoints.login,
-      data: {'login': identifier, 'email': identifier, 'password': password},
+      data: {'login': identifier, 'driver_only': true, 'password': password},
       parse: (raw) => readMap(raw) ?? {},
     );
     final token = readString(envelope.data['token']);
@@ -31,6 +31,35 @@ class AuthRepository {
     }
     await _tokens.write(token);
     return User.fromJson(readMap(envelope.data['user']) ?? {});
+  }
+
+  Future<void> requestRegistrationCode(String phone, String locale) async {
+    await _client.post<void>(
+      ApiEndpoints.driverRegistrationCode,
+      data: {'phone': phone, 'locale': locale},
+      parse: (_) {},
+    );
+  }
+
+  Future<void> verifyRegistration({
+    required String name,
+    required String phone,
+    required String code,
+    required String password,
+    required String locale,
+  }) async {
+    await _client.post<void>(
+      ApiEndpoints.verifyDriverRegistration,
+      data: {
+        'name': name,
+        'phone': phone,
+        'code': code,
+        'password': password,
+        'password_confirmation': password,
+        'locale': locale,
+      },
+      parse: (_) {},
+    );
   }
 
   Future<User> activate({
