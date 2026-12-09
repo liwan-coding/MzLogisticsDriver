@@ -23,10 +23,11 @@ class PageHeader extends StatelessWidget {
   final bool showBack;
   final Widget? extra;
 
+  /// Light status bar for white Snoonu-style headers.
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
     systemNavigationBarColor: AppColors.white,
     systemNavigationBarIconBrightness: Brightness.dark,
   );
@@ -35,9 +36,10 @@ class PageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final canPop = showBack && Navigator.of(context).canPop();
     final titleStyle = (largeTitle ? AppText.display : AppText.heading)
-        .copyWith(color: AppColors.white);
+        .copyWith(color: AppColors.ink, fontWeight: FontWeight.w900);
     final subtitleStyle = AppText.label.copyWith(
-      color: AppColors.white.withValues(alpha: 0.82),
+      color: AppColors.muted,
+      fontWeight: FontWeight.w600,
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -48,12 +50,12 @@ class PageHeader extends StatelessWidget {
           AppSpacing.lg,
           MediaQuery.paddingOf(context).top + 12,
           AppSpacing.lg,
-          20,
+          18,
         ),
         decoration: const BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(28),
+          color: AppColors.white,
+          border: Border(
+            bottom: BorderSide(color: AppColors.line),
           ),
         ),
         child: Stack(
@@ -116,7 +118,7 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white.withValues(alpha: 0.16),
+      color: AppColors.surfaceAlt,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -125,7 +127,7 @@ class _HeaderIconButton extends StatelessWidget {
           width: 40,
           height: 40,
           child: Center(
-            child: Icon(icon, color: AppColors.white, size: 22),
+            child: Icon(icon, color: AppColors.ink, size: 22),
           ),
         ),
       ),
