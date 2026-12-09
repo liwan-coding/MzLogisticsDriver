@@ -9,10 +9,12 @@ import 'core/push/push_notifications.dart';
 import 'core/l10n/app_strings.dart';
 import 'core/l10n/locale_controller.dart';
 import 'core/theme/app_colors.dart';
+import 'core/web/clean_web_url.dart';
 import 'features/tracking/data/background_location_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  cleanWebUrl();
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
