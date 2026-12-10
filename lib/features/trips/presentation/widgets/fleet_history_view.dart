@@ -20,14 +20,12 @@ class FleetHistoryView extends StatefulWidget {
     required this.strings,
     required this.onOpenTrip,
     required this.onRefresh,
-    this.usingSamples = false,
   });
 
   final List<Trip> trips;
   final AppStrings strings;
   final ValueChanged<Trip> onOpenTrip;
   final Future<void> Function() onRefresh;
-  final bool usingSamples;
 
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -83,18 +81,6 @@ class _FleetHistoryViewState extends State<FleetHistoryView> {
               SliverToBoxAdapter(
                 child: _OrderHistoryHeader(isArabic: isArabic),
               ),
-              if (widget.usingSamples)
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    desktop ? 28 : 16,
-                    0,
-                    desktop ? 28 : 16,
-                    12,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: _SampleNote(isArabic: isArabic),
-                  ),
-                ),
               SliverToBoxAdapter(
                 child: _OrangeFilterChips(
                   selected: _status,
@@ -177,34 +163,6 @@ class _OrderHistoryHeader extends StatelessWidget {
         style: AppText.heading.copyWith(
           fontSize: desktop ? 28 : 24,
           letterSpacing: -0.5,
-        ),
-      ),
-    );
-  }
-}
-
-class _SampleNote extends StatelessWidget {
-  const _SampleNote({required this.isArabic});
-
-  final bool isArabic;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Text(
-        isArabic
-            ? 'معاينة بعينات — تُستبدل عند وصول سجل حقيقي'
-            : 'Sample preview — replaced when live history arrives',
-        style: AppText.caption.copyWith(
-          color: AppColors.muted,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

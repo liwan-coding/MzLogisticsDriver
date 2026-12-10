@@ -19,7 +19,6 @@ class FleetNotificationsView extends StatefulWidget {
     required this.onOpen,
     required this.onRefresh,
     required this.onMarkAllRead,
-    this.usingSamples = false,
   });
 
   final List<AppNotification> items;
@@ -27,7 +26,6 @@ class FleetNotificationsView extends StatefulWidget {
   final ValueChanged<AppNotification> onOpen;
   final Future<void> Function() onRefresh;
   final Future<void> Function() onMarkAllRead;
-  final bool usingSamples;
 
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -73,20 +71,6 @@ class _FleetNotificationsViewState extends State<FleetNotificationsView> {
                       ? 'تعليم الكل كمقروء'
                       : 'Mark all as read',
                   onMarkAll: () async {
-                    if (widget.usingSamples) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isArabic
-                                ? 'تنبيهات تجريبية للمعاينة فقط'
-                                : 'Sample notifications for preview only',
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                          backgroundColor: AppColors.ink,
-                        ),
-                      );
-                      return;
-                    }
                     setState(() => _marking = true);
                     try {
                       await widget.onMarkAllRead();
@@ -96,13 +80,6 @@ class _FleetNotificationsViewState extends State<FleetNotificationsView> {
                   },
                 ),
               ),
-              if (widget.usingSamples)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 8),
-                    child: _SampleNote(isArabic: isArabic),
-                  ),
-                ),
               if (items.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
@@ -202,34 +179,6 @@ class _ListHeader extends StatelessWidget {
                     ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _SampleNote extends StatelessWidget {
-  const _SampleNote({required this.isArabic});
-
-  final bool isArabic;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Text(
-        isArabic
-            ? 'معاينة بعينات — تُستبدل عند وصول تنبيهات حقيقية'
-            : 'Sample preview — replaced when live alerts arrive',
-        style: AppText.caption.copyWith(
-          color: AppColors.muted,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }

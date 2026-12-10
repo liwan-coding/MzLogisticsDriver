@@ -20,7 +20,6 @@ class FleetTripsView extends StatelessWidget {
     required this.current,
     required this.assigned,
     required this.activeCount,
-    required this.usingSamples,
     required this.onOpenTrip,
     required this.onRefresh,
     required this.userInitial,
@@ -34,7 +33,6 @@ class FleetTripsView extends StatelessWidget {
   final Trip? current;
   final List<Trip> assigned;
   final int activeCount;
-  final bool usingSamples;
   final ValueChanged<Trip> onOpenTrip;
   final Future<void> Function() onRefresh;
   final String userInitial;
@@ -90,10 +88,6 @@ class FleetTripsView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (usingSamples) ...[
-                        _SampleNote(isArabic: isArabic),
-                        const SizedBox(height: 16),
-                      ],
                       _StatsRow(
                         active: activeCount,
                         inTransit: inTransitCount,
@@ -228,34 +222,6 @@ class _DashboardHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SampleNote extends StatelessWidget {
-  const _SampleNote({required this.isArabic});
-
-  final bool isArabic;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Text(
-        isArabic
-            ? 'معاينة بعينات — تُستبدل عند وصول رحلات حقيقية'
-            : 'Sample preview — replaced when live trips arrive',
-        style: AppText.caption.copyWith(
-          color: AppColors.muted,
-          fontWeight: FontWeight.w600,
-        ),
       ),
     );
   }

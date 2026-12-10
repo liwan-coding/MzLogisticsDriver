@@ -12,7 +12,6 @@ import '../../auth/providers/auth_controller.dart';
 import '../../notifications/providers/notifications_providers.dart';
 import '../../tracking/providers/background_tracking_controller.dart';
 import '../providers/trips_providers.dart';
-import 'sample_trips.dart';
 import 'widgets/fleet_trips_view.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -24,7 +23,6 @@ class HomeScreen extends ConsumerWidget {
     final locale = ref.watch(localeControllerProvider).locale;
 
     // Keep automatic background location sharing aligned with the active trip.
-    // Uses real API data only — sample preview trips never drive tracking.
     ref.listen<AsyncValue<List<Trip>>>(tripsListProvider, (_, next) {
       final items = next.valueOrNull;
       if (items == null) return;
@@ -48,7 +46,6 @@ class HomeScreen extends ConsumerWidget {
     final initial = firstName.isNotEmpty
         ? firstName.substring(0, 1).toUpperCase()
         : 'D';
-    final isArabic = locale.languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -71,32 +68,10 @@ class HomeScreen extends ConsumerWidget {
                 },
               ),
               data: (items) {
-                final usingSamples = items.isEmpty;
-                final displayItems = usingSamples ? sampleHomeTrips() : items;
                 final home = splitHomeTrips(
-                  displayItems,
-                  dashboardActive: usingSamples
-                      ? displayItems.where((trip) => trip.status.isActive).length
-                      : dashboard.valueOrNull?.tripsActive,
+                  items,
+                  dashboardActive: dashboard.valueOrNull?.tripsActive,
                 );
-
-                void openTrip(Trip trip) {
-                  if (isSampleTrip(trip)) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          isArabic
-                              ? 'رحلة تجريبية للمعاينة فقط'
-                              : 'Sample trip for preview only',
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        backgroundColor: AppColors.ink,
-                      ),
-                    );
-                    return;
-                  }
-                  context.push('/trips/${trip.id}');
-                }
 
                 return FleetTripsView(
                   greeting: strings.t(_greetingKey(), {'name': firstName}),
@@ -107,8 +82,7 @@ class HomeScreen extends ConsumerWidget {
                   current: home.current,
                   assigned: home.assigned,
                   activeCount: home.activeCount,
-                  usingSamples: usingSamples,
-                  onOpenTrip: openTrip,
+                  onOpenTrip: (trip) => context.push('/trips/${trip.id}'),
                   userInitial: initial,
                   notificationCount: unread,
                   onNotifications: () => context.go('/notifications'),
