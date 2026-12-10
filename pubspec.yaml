@@ -37,3 +37,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/i18n/
+    - assets/home/map-bleed-bg.jpg

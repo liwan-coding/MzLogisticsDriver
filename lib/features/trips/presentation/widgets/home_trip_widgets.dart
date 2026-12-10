@@ -38,16 +38,16 @@ class HomeHeroTrip extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: AppColors.line),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              blurRadius: 28,
-              offset: const Offset(0, 12),
+              color: Color(0x18000000),
+              blurRadius: 20,
+              offset: Offset(0, 8),
             ),
-            const BoxShadow(
+            BoxShadow(
               color: Color(0x08000000),
-              blurRadius: 10,
-              offset: Offset(0, 3),
+              blurRadius: 8,
+              offset: Offset(0, 2),
             ),
           ],
         ),

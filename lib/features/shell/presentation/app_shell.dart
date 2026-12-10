@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../features/notifications/providers/notifications_providers.dart';
 import '../../../shared/widgets/large_screen_frame.dart';
 
@@ -21,65 +20,57 @@ class AppShell extends ConsumerWidget {
           data: (items) => items.where((item) => item.isUnread).length,
           orElse: () => 0,
         );
-
-    final items = [
-      _NavItem(
-        icon: Icons.local_shipping_outlined,
-        selectedIcon: Icons.local_shipping_rounded,
-        label: strings.t('nav.trips'),
-      ),
-      _NavItem(
-        icon: Icons.history_rounded,
-        selectedIcon: Icons.history_rounded,
-        label: strings.t('nav.history'),
-      ),
-      _NavItem(
-        icon: Icons.notifications_none_rounded,
-        selectedIcon: Icons.notifications_rounded,
-        label: strings.t('nav.notifications'),
-        badge: unread,
-      ),
-      _NavItem(
-        icon: Icons.person_outline_rounded,
-        selectedIcon: Icons.person_rounded,
-        label: strings.t('nav.profile'),
-      ),
-    ];
+    final index = navigationShell.currentIndex;
 
     return LargeScreenFrame(
       child: Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.white,
         body: navigationShell,
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            border: const Border(top: BorderSide(color: AppColors.line)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(
-                      child: _ShellNavButton(
-                        item: items[i],
-                        selected: navigationShell.currentIndex == i,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          navigationShell.goBranch(i);
-                        },
-                      ),
+        bottomNavigationBar: Material(
+          color: AppColors.white,
+          elevation: 0,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              border: Border(top: BorderSide(color: AppColors.line)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    _UnderlineNavItem(
+                      selected: index == 0,
+                      icon: Icons.local_shipping_outlined,
+                      selectedIcon: Icons.local_shipping_rounded,
+                      label: strings.t('nav.trips'),
+                      onTap: () => _go(0),
                     ),
-                ],
+                    _UnderlineNavItem(
+                      selected: index == 1,
+                      icon: Icons.history_rounded,
+                      selectedIcon: Icons.history_rounded,
+                      label: strings.t('nav.history'),
+                      onTap: () => _go(1),
+                    ),
+                    _UnderlineNavItem(
+                      selected: index == 2,
+                      icon: Icons.notifications_none_rounded,
+                      selectedIcon: Icons.notifications_rounded,
+                      label: strings.t('nav.notifications'),
+                      badge: unread > 0,
+                      onTap: () => _go(2),
+                    ),
+                    _UnderlineNavItem(
+                      selected: index == 3,
+                      icon: Icons.person_outline_rounded,
+                      selectedIcon: Icons.person_rounded,
+                      label: strings.t('nav.profile'),
+                      onTap: () => _go(3),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -87,99 +78,91 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+
+  void _go(int index) {
+    HapticFeedback.selectionClick();
+    navigationShell.goBranch(index);
+  }
 }
 
-class _NavItem {
-  const _NavItem({
+class _UnderlineNavItem extends StatelessWidget {
+  const _UnderlineNavItem({
+    required this.selected,
     required this.icon,
     required this.selectedIcon,
     required this.label,
-    this.badge = 0,
+    required this.onTap,
+    this.badge = false,
   });
 
+  final bool selected;
   final IconData icon;
   final IconData selectedIcon;
   final String label;
-  final int badge;
-}
-
-class _ShellNavButton extends StatelessWidget {
-  const _ShellNavButton({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final _NavItem item;
-  final bool selected;
   final VoidCallback onTap;
+  final bool badge;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.muted;
-    return Material(
-      color: Colors.transparent,
+    final color = selected ? AppColors.ink : AppColors.muted;
+    return Expanded(
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primarySoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
+        child: Column(
+          children: [
+            const SizedBox(height: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    selected ? item.selectedIcon : item.icon,
-                    color: color,
-                    size: 22,
-                  ),
-                  if (item.badge > 0)
-                    PositionedDirectional(
-                      top: -5,
-                      end: -8,
-                      child: Container(
-                        constraints: const BoxConstraints(minWidth: 16),
-                        height: 16,
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          item.badge > 99 ? '99+' : '${item.badge}',
-                          style: AppText.caption.copyWith(
-                            color: AppColors.white,
-                            fontSize: 9,
-                            height: 1,
-                            fontWeight: FontWeight.w800,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(
+                        selected ? selectedIcon : icon,
+                        size: 22,
+                        color: color,
+                      ),
+                      if (badge)
+                        Positioned(
+                          right: -2,
+                          top: -1,
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: const BoxDecoration(
+                              color: AppColors.danger,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
-                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                      color: color,
                     ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.caption.copyWith(
-                  color: color,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: 3,
+              margin: const EdgeInsets.symmetric(horizontal: 22),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.ink : Colors.transparent,
+                borderRadius: BorderRadius.circular(99),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

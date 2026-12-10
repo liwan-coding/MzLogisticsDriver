@@ -15,7 +15,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.surface,
+      scaffoldBackgroundColor: AppColors.white,
       splashFactory: InkRipple.splashFactory,
     );
 
@@ -40,7 +40,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        centerTitle: false,
+        centerTitle: true,
         titleTextStyle: GoogleFonts.ibmPlexSansArabic(
           color: AppColors.ink,
           fontSize: AppText.headingSize,
