@@ -297,15 +297,13 @@ class _OrderHistoryCard extends StatelessWidget {
     final actionLabel = inProgress
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
-    final loadLabel = isArabic ? 'تحميل' : 'Pickup';
-    final dropLabel = isArabic ? 'تسليم' : 'Drop-off';
-    final dateLabel = isArabic ? 'التاريخ' : 'Date';
-    final tripIdLabel = isArabic ? 'رقم الرحلة' : 'Trip ID';
-    final plateLabel = isArabic ? 'اللوحة' : 'Plate';
+    final fromLabel = isArabic ? 'من' : 'From';
+    final toLabel = isArabic ? 'إلى' : 'To';
+    final plate = trip.truck?.plateNumber;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
@@ -322,68 +320,59 @@ class _OrderHistoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Thumb(
-                inProgress: inProgress,
-                cancelled:
-                    trip.status.displayStage == TripStatus.cancelled,
+              _StatusBadge(
+                label: badge.label,
+                foreground: badge.fg,
+                background: badge.bg,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _StatusBadge(
-                        label: badge.label,
-                        foreground: badge.fg,
-                        background: badge.bg,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    _LabeledValue(
-                      label: loadLabel,
-                      value: pickup,
-                      emphasize: false,
-                    ),
-                    const SizedBox(height: 6),
-                    _LabeledValue(
-                      label: dropLabel,
-                      value: delivery,
-                      emphasize: true,
-                    ),
-                  ],
+              const Spacer(),
+              if (date != null)
+                Text(
+                  date,
+                  style: AppText.caption.copyWith(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.line),
+          Text(
+            '$fromLabel  $pickup',
+            style: AppText.caption.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w700,
             ),
-            child: TripRouteLabel(
-              origin: pickup,
-              destination: delivery,
-              style: AppText.title.copyWith(
-                fontSize: 16,
-                letterSpacing: -0.2,
-              ),
-              arrowColor: AppColors.primary,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '$toLabel  $delivery',
+            style: AppText.heading.copyWith(
+              fontSize: 22,
+              letterSpacing: -0.5,
+              height: 1.15,
             ),
           ),
           const SizedBox(height: 12),
-          if (date != null)
-            _MetaRow(label: dateLabel, value: date),
-          _MetaRow(label: tripIdLabel, value: trip.reference),
-          if (trip.truck?.plateNumber != null)
-            _MetaRow(label: plateLabel, value: trip.truck!.plateNumber!),
+          TripRouteLabel(
+            origin: pickup,
+            destination: delivery,
+            style: AppText.title.copyWith(
+              fontSize: 15,
+              color: AppColors.inkSoft,
+            ),
+            arrowColor: AppColors.primary,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ChipMeta(text: trip.reference),
+              if (plate != null) _ChipMeta(text: plate),
+            ],
+          ),
           const SizedBox(height: 14),
           _ActionButton(
             label: actionLabel,
@@ -396,124 +385,27 @@ class _OrderHistoryCard extends StatelessWidget {
   }
 }
 
-class _LabeledValue extends StatelessWidget {
-  const _LabeledValue({
-    required this.label,
-    required this.value,
-    required this.emphasize,
-  });
+class _ChipMeta extends StatelessWidget {
+  const _ChipMeta({required this.text});
 
-  final String label;
-  final String value;
-  final bool emphasize;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 58,
-          child: Text(
-            label,
-            style: AppText.caption.copyWith(
-              color: AppColors.muted,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: emphasize
-                ? AppText.heading.copyWith(
-                    fontSize: 20,
-                    letterSpacing: -0.4,
-                    height: 1.15,
-                  )
-                : AppText.title.copyWith(fontSize: 16),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetaRow extends StatelessWidget {
-  const _MetaRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: AppText.caption.copyWith(
-              color: AppColors.muted,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.caption.copyWith(
-                color: AppColors.ink,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  const _Thumb({
-    required this.inProgress,
-    required this.cancelled,
-  });
-
-  final bool inProgress;
-  final bool cancelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = cancelled
-        ? AppColors.dangerSoft
-        : inProgress
-            ? AppColors.primarySoft
-            : AppColors.successSoft;
-    final fg = cancelled
-        ? AppColors.danger
-        : inProgress
-            ? AppColors.primary
-            : AppColors.success;
-    final icon = cancelled
-        ? Icons.cancel_outlined
-        : inProgress
-            ? Icons.local_shipping_rounded
-            : Icons.check_circle_outline_rounded;
-
     return Container(
-      width: 72,
-      height: 72,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.line),
       ),
-      child: Icon(icon, color: fg, size: 30),
+      child: Text(
+        text,
+        style: AppText.caption.copyWith(
+          color: AppColors.ink,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 }
