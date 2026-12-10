@@ -23,7 +23,6 @@ class PageHeader extends StatelessWidget {
   final bool showBack;
   final Widget? extra;
 
-  /// Light status bar for white Snoonu-style headers.
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
@@ -35,9 +34,12 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = showBack && Navigator.of(context).canPop();
-    final titleStyle = (largeTitle ? AppText.display : AppText.heading)
-        .copyWith(color: AppColors.ink, fontWeight: FontWeight.w900);
-    final subtitleStyle = AppText.label.copyWith(
+    final titleStyle = (largeTitle ? AppText.display : AppText.heading).copyWith(
+      color: AppColors.ink,
+      fontSize: largeTitle ? 28 : AppText.headingSize,
+      letterSpacing: -0.5,
+    );
+    final subtitleStyle = AppText.caption.copyWith(
       color: AppColors.muted,
       fontWeight: FontWeight.w600,
     );
@@ -48,9 +50,9 @@ class PageHeader extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
-          MediaQuery.paddingOf(context).top + 12,
+          MediaQuery.paddingOf(context).top + 10,
           AppSpacing.lg,
-          18,
+          16,
         ),
         decoration: const BoxDecoration(
           color: AppColors.white,
@@ -64,26 +66,24 @@ class PageHeader extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: canPop ? 44 : 0),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (subtitle != null && subtitleAbove) ...[
-                    Text(
-                      subtitle!,
-                      textAlign: TextAlign.center,
-                      style: subtitleStyle,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle!, style: subtitleStyle),
                     ),
                     const SizedBox(height: 6),
                   ],
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: titleStyle,
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(title, style: titleStyle),
                   ),
                   if (subtitle != null && !subtitleAbove) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      textAlign: TextAlign.center,
-                      style: subtitleStyle,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle!, style: subtitleStyle),
                     ),
                   ],
                   if (extra != null) ...[
@@ -118,10 +118,13 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceAlt,
-      shape: const CircleBorder(),
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.line),
+      ),
       child: InkWell(
-        customBorder: const CircleBorder(),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: SizedBox(
           width: 40,

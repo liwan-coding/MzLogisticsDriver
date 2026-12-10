@@ -26,17 +26,21 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: light
             ? Colors.white.withValues(alpha: 0.16)
             : color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(10),
+        border: light
+            ? null
+            : Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Text(
         label,
         style: AppText.caption.copyWith(
           color: light ? AppColors.white : color,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

@@ -21,6 +21,7 @@ class ProfileScreen extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).valueOrNull;
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           PageHeader(

@@ -36,13 +36,18 @@ class HomeHeroTrip extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(color: AppColors.line),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 18,
-              offset: Offset(0, 8),
+              color: AppColors.primary.withValues(alpha: 0.12),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+            const BoxShadow(
+              color: Color(0x08000000),
+              blurRadius: 10,
+              offset: Offset(0, 3),
             ),
           ],
         ),
@@ -55,7 +60,10 @@ class HomeHeroTrip extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   strings.t('home.live'),
-                  style: AppText.caption.copyWith(color: AppColors.primaryDark),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const Spacer(),
                 StatusBadge(
@@ -64,7 +72,7 @@ class HomeHeroTrip extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(trip.reference, style: AppText.heading),
             if (date != null) ...[
               const SizedBox(height: 6),
@@ -133,8 +141,7 @@ class HomeEmptyTrip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         boxShadow: const [
           BoxShadow(
             color: Color(0x14000000),

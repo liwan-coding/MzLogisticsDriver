@@ -159,6 +159,7 @@ class _PodFormScreenState extends ConsumerState<PodFormScreen> {
     _seedFromTrip();
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           PageHeader(

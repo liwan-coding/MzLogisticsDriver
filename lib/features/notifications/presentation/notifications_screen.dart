@@ -25,6 +25,7 @@ class NotificationsScreen extends ConsumerWidget {
     final items = ref.watch(notificationsListProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           PageHeader(

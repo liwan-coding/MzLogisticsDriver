@@ -41,6 +41,7 @@ class TripDetailsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           PageHeader(
@@ -52,7 +53,6 @@ class TripDetailsScreen extends ConsumerWidget {
                 : StatusBadge(
                     status: trip.status,
                     label: strings.t(trip.status.labelKey),
-                    light: true,
                   ),
           ),
           Expanded(

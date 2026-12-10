@@ -20,6 +20,7 @@ class TripHistoryScreen extends ConsumerWidget {
     final trips = ref.watch(completedTripsProvider);
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Column(
         children: [
           PageHeader(
