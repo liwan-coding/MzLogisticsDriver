@@ -9,11 +9,10 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
-import '../../../../shared/widgets/trip_route_label.dart';
 
 enum HistoryStatusFilter { all, inProgress, completed, cancelled }
 
-/// History list with order-style filters and ride-history cards.
+/// Order-history style layout for السجل.
 class FleetHistoryView extends StatefulWidget {
   const FleetHistoryView({
     super.key,
@@ -136,12 +135,13 @@ class _FleetHistoryViewState extends State<FleetHistoryView> {
                           : Column(
                               children: [
                                 for (var i = 0; i < filtered.length; i++) ...[
-                                  if (i > 0) const SizedBox(height: 12),
-                                  _RideHistoryCard(
+                                  if (i > 0) const SizedBox(height: 14),
+                                  _OrderHistoryCard(
                                     trip: filtered[i],
+                                    strings: widget.strings,
                                     isArabic: isArabic,
                                     inProgress: _isInProgress(filtered[i]),
-                                    onOpen: () =>
+                                    onOpenDetails: () =>
                                         widget.onOpenTrip(filtered[i]),
                                   ),
                                 ],
@@ -269,100 +269,117 @@ class _OrangeFilterChips extends StatelessWidget {
   }
 }
 
-class _RideHistoryCard extends StatelessWidget {
-  const _RideHistoryCard({
+class _OrderHistoryCard extends StatelessWidget {
+  const _OrderHistoryCard({
     required this.trip,
+    required this.strings,
     required this.isArabic,
     required this.inProgress,
-    required this.onOpen,
+    required this.onOpenDetails,
   });
 
   final Trip trip;
+  final AppStrings strings;
   final bool isArabic;
   final bool inProgress;
-  final VoidCallback onOpen;
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
     final pickup = _place(trip.pickupCity, trip.pickupLabel);
     final delivery = _place(trip.deliveryCity, trip.deliveryLabel);
-    final dateTime = formatTripDate(
+    final date = formatTripDate(
       trip.tripDateRaw,
       Localizations.localeOf(context).languageCode,
     );
-    final title = isArabic ? 'رحلة إلى $delivery' : 'Trip to $delivery';
+    final badge = _badgeFor(trip, strings, isArabic);
     final actionLabel = inProgress
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
+    final metaParts = <String>[
+      '$pickup → $delivery',
+      if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
+      trip.reference,
+    ];
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.line),
         boxShadow: [
           BoxShadow(
             color: AppColors.ink.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PressableScale(
-            onTap: onOpen,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Thumb(
+                inProgress: inProgress,
+                cancelled:
+                    trip.status.displayStage == TripStatus.cancelled,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.title.copyWith(
-                          fontSize: 16,
-                          letterSpacing: -0.2,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            delivery,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.title.copyWith(fontSize: 16),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        _StatusBadge(
+                          label: badge.label,
+                          foreground: badge.fg,
+                          background: badge.bg,
+                        ),
+                      ],
                     ),
-                    if (dateTime != null) ...[
-                      const SizedBox(width: 12),
+                    if (date != null) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        dateTime,
+                        date,
                         style: AppText.caption.copyWith(
-                          color: AppColors.muted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
+                    const SizedBox(height: 6),
+                    Text(
+                      metaParts.join('  ·  '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.inkSoft,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                const Divider(height: 1, thickness: 1, color: AppColors.line),
-                const SizedBox(height: 12),
-                TripRouteLabel(
-                  origin: pickup,
-                  destination: delivery,
-                  style: AppText.body.copyWith(
-                    color: AppColors.inkSoft,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  arrowColor: AppColors.inkSoft,
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           _ActionButton(
             label: actionLabel,
-            onTap: onOpen,
+            filled: true,
+            onTap: onOpenDetails,
           ),
         ],
       ),
@@ -370,13 +387,115 @@ class _RideHistoryCard extends StatelessWidget {
   }
 }
 
+class _Thumb extends StatelessWidget {
+  const _Thumb({
+    required this.inProgress,
+    required this.cancelled,
+  });
+
+  final bool inProgress;
+  final bool cancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = cancelled
+        ? AppColors.dangerSoft
+        : inProgress
+            ? AppColors.primarySoft
+            : AppColors.successSoft;
+    final fg = cancelled
+        ? AppColors.danger
+        : inProgress
+            ? AppColors.primary
+            : AppColors.success;
+    final icon = cancelled
+        ? Icons.cancel_outlined
+        : inProgress
+            ? Icons.local_shipping_rounded
+            : Icons.check_circle_outline_rounded;
+
+    return Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(icon, color: fg, size: 30),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: AppText.caption.copyWith(
+          color: foreground,
+          fontWeight: FontWeight.w800,
+          fontSize: 11,
+        ),
+      ),
+    );
+  }
+}
+
+class _BadgeStyle {
+  const _BadgeStyle(this.label, this.fg, this.bg);
+  final String label;
+  final Color fg;
+  final Color bg;
+}
+
+_BadgeStyle _badgeFor(Trip trip, AppStrings strings, bool isArabic) {
+  final stage = trip.status.displayStage;
+  if (stage == TripStatus.cancelled) {
+    return _BadgeStyle(
+      isArabic ? 'ملغاة' : 'Canceled',
+      AppColors.danger,
+      AppColors.dangerSoft,
+    );
+  }
+  if (stage == TripStatus.delivered) {
+    return _BadgeStyle(
+      isArabic ? 'مكتملة' : 'Completed',
+      AppColors.success,
+      AppColors.successSoft,
+    );
+  }
+  return _BadgeStyle(
+    isArabic ? 'قيد التنفيذ' : 'In Progress',
+    AppColors.primaryDark,
+    AppColors.primarySoft,
+  );
+}
+
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
+    required this.filled,
     required this.onTap,
   });
 
   final String label;
+  final bool filled;
   final VoidCallback onTap;
 
   @override
@@ -387,13 +506,17 @@ class _ActionButton extends StatelessWidget {
         height: 46,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.primary,
+          color: filled ? AppColors.primary : AppColors.white,
           borderRadius: BorderRadius.circular(99),
+          border: Border.all(
+            color: filled ? AppColors.primary : AppColors.line,
+            width: 1.4,
+          ),
         ),
         child: Text(
           label,
           style: AppText.button.copyWith(
-            color: AppColors.white,
+            color: filled ? AppColors.white : AppColors.ink,
             fontSize: 14,
           ),
         ),
