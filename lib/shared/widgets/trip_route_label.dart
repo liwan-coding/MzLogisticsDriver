@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Literal left-to-right route: origin then ` -----> ` then destination.
+/// Route strip that stays readable as: origin then ` -----> ` then destination
+/// (e.g. `مسقط -----> نزوى` for Muscat → Nizwa).
 ///
-/// Forced LTR so Arabic city names cannot flip the strip via bidi
-/// (e.g. stays `مسقط -----> نزوى` for Muscat → Nizwa).
+/// The surrounding page stays RTL: this widget aligns to the directional start
+/// (right in Arabic). Only the route strip itself uses an LTR [Row] so the
+/// arrow never mirrors or reorders via bidi.
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -27,53 +29,51 @@ class TripRouteLabel extends StatelessWidget {
     final textStyle = style ?? DefaultTextStyle.of(context).style;
     final color = arrowColor ?? textStyle.color ?? const Color(0xFF0F172A);
 
+    // Align with ambient RTL/LTR; do not force the page/slot into LTR.
     return Align(
-      alignment: Alignment.centerLeft,
-      child: Directionality(
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        // Keep paint order: origin · -----> · destination (never flip).
         textDirection: TextDirection.ltr,
-        child: Row(
-          textDirection: TextDirection.ltr,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
-              child: Text(
-                origin,
-                maxLines: maxLines,
-                overflow: TextOverflow.ellipsis,
-                softWrap: softWrap,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                style: textStyle,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140),
+            child: Text(
+              origin,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              softWrap: softWrap,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: textStyle,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Text(
+              '----->',
+              textDirection: TextDirection.ltr,
+              style: textStyle.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
               ),
             ),
-            Padding(
-              // Clear readable gaps around the arrow strip.
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                '----->',
-                textDirection: TextDirection.ltr,
-                style: textStyle.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                ),
-              ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140),
+            child: Text(
+              destination,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              softWrap: softWrap,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.left,
+              style: textStyle,
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
-              child: Text(
-                destination,
-                maxLines: maxLines,
-                overflow: TextOverflow.ellipsis,
-                softWrap: softWrap,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.left,
-                style: textStyle,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
