@@ -298,12 +298,14 @@ class _OrderHistoryCard extends StatelessWidget {
         : (isArabic ? 'عرض التفاصيل' : 'View details');
     final plate = trip.truck?.plateNumber?.trim();
     final plateValue = (plate != null && plate.isNotEmpty) ? plate : '—';
+    final ref = trip.reference.trim().isNotEmpty ? trip.reference.trim() : '—';
     final shipmentLine = isArabic
         ? 'الشحنة: من $pickup الى $delivery'
         : 'Shipment: from $pickup to $delivery';
     final plateLine = isArabic
         ? 'رقم السيارة: $plateValue'
         : 'Vehicle number: $plateValue';
+    final refLine = isArabic ? 'رقم الشحنة: $ref' : 'Shipment number: $ref';
     final detailStyle = AppText.caption.copyWith(
       color: AppColors.inkSoft,
       fontWeight: FontWeight.w600,
@@ -373,6 +375,8 @@ class _OrderHistoryCard extends StatelessWidget {
                     Text(shipmentLine, style: detailStyle),
                     const SizedBox(height: 4),
                     Text(plateLine, style: detailStyle),
+                    const SizedBox(height: 4),
+                    Text(refLine, style: detailStyle),
                   ],
                 ),
               ),
