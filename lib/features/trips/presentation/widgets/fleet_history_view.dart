@@ -297,20 +297,23 @@ class _OrderHistoryCard extends StatelessWidget {
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
     final plate = trip.truck?.plateNumber?.trim();
-    final plateValue = (plate != null && plate.isNotEmpty) ? plate : '—';
+    final plateValue =
+        (plate != null && plate.isNotEmpty) ? _plateDigitsFirst(plate) : '—';
     final ref = trip.reference.trim().isNotEmpty ? trip.reference.trim() : '—';
     final shipmentLine = isArabic
         ? 'الشحنة: من $pickup الى $delivery'
         : 'Shipment: from $pickup to $delivery';
+    // LTR isolate keeps digits-before-letters (99001 د) from flipping in RTL.
+    final plateDisplay = '\u202A$plateValue\u202C';
     final plateLine = isArabic
-        ? 'رقم السيارة: $plateValue'
-        : 'Vehicle number: $plateValue';
+        ? 'رقم السيارة: $plateDisplay'
+        : 'Vehicle number: $plateDisplay';
     final refLine = isArabic ? 'رقم الشحنة: $ref' : 'Shipment number: $ref';
-    final detailStyle = AppText.caption.copyWith(
+    final detailStyle = AppText.body.copyWith(
       color: AppColors.inkSoft,
-      fontWeight: FontWeight.w600,
-      height: 1.45,
-      fontSize: 13,
+      fontWeight: FontWeight.w700,
+      height: 1.5,
+      fontSize: 14.5,
     );
 
     return Container(
@@ -591,4 +594,26 @@ String _place(String? city, String label) {
   if (trimmed.isNotEmpty) return trimmed;
   if (label.trim().isEmpty) return '—';
   return label.split(',').last.trim();
+}
+
+/// Prefer visual order like `99001 د` (digits then letters), not `د 99001`.
+String _plateDigitsFirst(String raw) {
+  final parts = raw
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
+  if (parts.length < 2) return raw.trim();
+
+  final digits = <String>[];
+  final letters = <String>[];
+  for (final part in parts) {
+    if (RegExp(r'^[\d٠-٩۰-۹]+$').hasMatch(part)) {
+      digits.add(part);
+    } else {
+      letters.add(part);
+    }
+  }
+  if (digits.isEmpty || letters.isEmpty) return raw.trim();
+  return '${digits.join(' ')} ${letters.join(' ')}';
 }
