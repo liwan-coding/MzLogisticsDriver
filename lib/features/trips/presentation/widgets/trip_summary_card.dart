@@ -39,13 +39,12 @@ class TripSummaryCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(18),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 18,
-              offset: Offset(0, 8),
+              color: Color(0x10000000),
+              blurRadius: 14,
+              offset: Offset(0, 5),
             ),
           ],
         ),
@@ -86,36 +85,28 @@ class TripSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _RouteMarks(),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          _PlaceLine(
-                            label: strings.t('trip.pickup'),
-                            value: pickup,
-                          ),
-                          const SizedBox(height: 16),
-                          _PlaceLine(
-                            label: strings.t('trip.delivery'),
-                            value: delivery,
-                          ),
-                        ],
-                      ),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const _RouteMarks(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _PlaceLine(
+                          label: strings.t('trip.pickup'),
+                          value: pickup,
+                        ),
+                        const SizedBox(height: 14),
+                        _PlaceLine(
+                          label: strings.t('trip.delivery'),
+                          value: delivery,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             if (emphasized) ...[
