@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Route strip: origin then ` -----> ` then destination
-/// (e.g. `مسقط -----> نزوى` for Muscat → Nizwa).
+/// Hard-fixed visual route: `[origin] [----->] [destination]`.
 ///
-/// Outer alignment follows the ambient RTL/LTR page. The strip itself is
-/// wrapped in an LTR [Directionality] so ambient Arabic RTL cannot reverse
-/// the children or mirror `----->` into `<-----`.
+/// Example paint order on screen (left → right): `مسقط` then `----->` then `نزوى`.
+///
+/// Built from three separate widgets inside an LTR [Row]. Never concatenates
+/// origin/arrow/destination into one bidi string.
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -24,24 +24,25 @@ class TripRouteLabel extends StatelessWidget {
   final int maxLines;
   final bool softWrap;
 
-  /// LTR embedding around the arrow so bidi never mirrors it.
-  static const String _arrow = '\u202A----->\u202C';
-
   @override
   Widget build(BuildContext context) {
     final textStyle = style ?? DefaultTextStyle.of(context).style;
     final color = arrowColor ?? textStyle.color ?? const Color(0xFF0F172A);
+    final iconSize = (textStyle.fontSize ?? 14) + 6;
+    final ambientRtl = Directionality.of(context) == TextDirection.rtl;
 
+    // Absolute alignment with the page edge; strip layout is independent.
     return Align(
-      // Stay with the RTL page (start = right in Arabic).
-      alignment: AlignmentDirectional.centerStart,
+      alignment: ambientRtl ? Alignment.centerRight : Alignment.centerLeft,
       child: Directionality(
-        // Isolate paint order from ambient RTL.
         textDirection: TextDirection.ltr,
         child: Row(
           textDirection: TextDirection.ltr,
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // 1) Origin city — own Text widget
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
               child: Text(
@@ -49,23 +50,36 @@ class TripRouteLabel extends StatelessWidget {
                 maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
                 softWrap: softWrap,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
                 style: textStyle,
               ),
             ),
+            // 2) Arrow — Icon cannot be bidi-mirrored like `<-----`
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                _arrow,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
                 textDirection: TextDirection.ltr,
-                style: textStyle.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                ),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '-----',
+                    textDirection: TextDirection.ltr,
+                    style: textStyle.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                      height: 1,
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_right_alt_rounded,
+                    size: iconSize,
+                    color: color,
+                    textDirection: TextDirection.ltr,
+                  ),
+                ],
               ),
             ),
+            // 3) Destination city — own Text widget
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 140),
               child: Text(
@@ -73,8 +87,6 @@ class TripRouteLabel extends StatelessWidget {
                 maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
                 softWrap: softWrap,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.left,
                 style: textStyle,
               ),
             ),
