@@ -297,17 +297,14 @@ class _OrderHistoryCard extends StatelessWidget {
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
     final plate = trip.truck?.plateNumber?.trim();
-    final plateValue =
-        (plate != null && plate.isNotEmpty) ? _plateDigitsFirst(plate) : '—';
+    final plateParts = _splitPlateDigitsLetters(
+      (plate != null && plate.isNotEmpty) ? plate : null,
+    );
     final ref = trip.reference.trim().isNotEmpty ? trip.reference.trim() : '—';
     final shipmentLine = isArabic
         ? 'الشحنة: من $pickup الى $delivery'
         : 'Shipment: from $pickup to $delivery';
-    // LTR isolate keeps digits-before-letters (99001 د) from flipping in RTL.
-    final plateDisplay = '\u202A$plateValue\u202C';
-    final plateLine = isArabic
-        ? 'رقم السيارة: $plateDisplay'
-        : 'Vehicle number: $plateDisplay';
+    final plateLabel = isArabic ? 'رقم السيارة: ' : 'Vehicle number: ';
     final refLine = isArabic ? 'رقم الشحنة: $ref' : 'Shipment number: $ref';
     final detailStyle = AppText.body.copyWith(
       color: AppColors.inkSoft,
@@ -377,7 +374,36 @@ class _OrderHistoryCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(shipmentLine, style: detailStyle),
                     const SizedBox(height: 4),
-                    Text(plateLine, style: detailStyle),
+                    // Hard LTR paint: digits widget then letter widget (99001 د).
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(plateLabel, style: detailStyle),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Row(
+                            textDirection: TextDirection.ltr,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                plateParts.digits,
+                                textDirection: TextDirection.ltr,
+                                style: detailStyle,
+                              ),
+                              if (plateParts.letters.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                Text(
+                                  plateParts.letters,
+                                  textDirection: TextDirection.ltr,
+                                  style: detailStyle,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(refLine, style: detailStyle),
                   ],
@@ -596,15 +622,15 @@ String _place(String? city, String label) {
   return label.split(',').last.trim();
 }
 
-/// Prefer visual order like `99001 د` (digits then letters), not `د 99001`.
-String _plateDigitsFirst(String raw) {
+({String digits, String letters}) _splitPlateDigitsLetters(String? raw) {
+  if (raw == null || raw.trim().isEmpty) {
+    return (digits: '—', letters: '');
+  }
   final parts = raw
       .trim()
       .split(RegExp(r'\s+'))
       .where((p) => p.isNotEmpty)
       .toList();
-  if (parts.length < 2) return raw.trim();
-
   final digits = <String>[];
   final letters = <String>[];
   for (final part in parts) {
@@ -614,6 +640,20 @@ String _plateDigitsFirst(String raw) {
       letters.add(part);
     }
   }
-  if (digits.isEmpty || letters.isEmpty) return raw.trim();
-  return '${digits.join(' ')} ${letters.join(' ')}';
+  // Also split glued forms like د99001 / 99001د
+  if (digits.isEmpty && letters.isEmpty && parts.length == 1) {
+    final only = parts.first;
+    final digitMatch = RegExp(r'[\d٠-٩۰-۹]+').firstMatch(only);
+    if (digitMatch != null) {
+      digits.add(digitMatch.group(0)!);
+      letters.add(only.replaceAll(RegExp(r'[\d٠-٩۰-۹]+'), '').trim());
+    }
+  }
+  if (digits.isEmpty) {
+    return (digits: raw.trim(), letters: '');
+  }
+  return (
+    digits: digits.join(' '),
+    letters: letters.join(' '),
+  );
 }

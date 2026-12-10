@@ -9,7 +9,6 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
-import '../../../../shared/widgets/trip_route_label.dart';
 
 /// Complete trips dashboard redesign (desktop multi-column + mobile timeline).
 class FleetTripsView extends StatelessWidget {
@@ -579,14 +578,14 @@ class _PremiumActiveTrip extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            TripRouteLabel(
-              origin: pickup,
-              destination: delivery,
+            Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'الشحنة: من $pickup الى $delivery'
+                  : 'Shipment: from $pickup to $delivery',
               style: AppText.body.copyWith(
                 color: AppColors.muted,
                 fontWeight: FontWeight.w600,
               ),
-              arrowColor: AppColors.muted,
             ),
             const SizedBox(height: 18),
             ClipRRect(
@@ -772,14 +771,15 @@ class _TimelineItem extends StatelessWidget {
                               style: AppText.title.copyWith(fontSize: 14),
                             ),
                             const SizedBox(height: 4),
-                            TripRouteLabel(
-                              origin: pickup,
-                              destination: delivery,
+                            Text(
+                              Localizations.localeOf(context).languageCode ==
+                                      'ar'
+                                  ? 'الشحنة: من $pickup الى $delivery'
+                                  : 'Shipment: from $pickup to $delivery',
                               style: AppText.caption.copyWith(
                                 color: AppColors.inkSoft,
                                 fontWeight: FontWeight.w600,
                               ),
-                              arrowColor: AppColors.inkSoft,
                             ),
                             if (date != null) ...[
                               const SizedBox(height: 4),
