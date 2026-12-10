@@ -622,12 +622,47 @@ String _place(String? city, String label) {
   return label.split(',').last.trim();
 }
 
+/// Map common Arabic plate letters to Latin so RTL cannot reorder the plate.
+const Map<String, String> _arabicPlateLetterToLatin = {
+  'ا': 'A',
+  'أ': 'A',
+  'إ': 'A',
+  'آ': 'A',
+  'ب': 'B',
+  'ج': 'J',
+  'د': 'D',
+  'ر': 'R',
+  'س': 'S',
+  'ص': 'S',
+  'ط': 'T',
+  'ع': 'E',
+  'ف': 'F',
+  'ق': 'Q',
+  'ك': 'K',
+  'ل': 'L',
+  'م': 'M',
+  'ن': 'N',
+  'ه': 'H',
+  'و': 'W',
+  'ي': 'Y',
+  'ى': 'Y',
+};
+
+String _toLatinPlateLetters(String value) {
+  final buffer = StringBuffer();
+  for (final rune in value.runes) {
+    final ch = String.fromCharCode(rune);
+    buffer.write(_arabicPlateLetterToLatin[ch] ?? ch);
+  }
+  return buffer.toString().toUpperCase();
+}
+
 ({String digits, String letters}) _splitPlateDigitsLetters(String? raw) {
   if (raw == null || raw.trim().isEmpty) {
     return (digits: '—', letters: '');
   }
-  final parts = raw
-      .trim()
+  final normalized = _toLatinPlateLetters(raw.trim());
+  final parts = normalized
       .split(RegExp(r'\s+'))
       .where((p) => p.isNotEmpty)
       .toList();
@@ -636,21 +671,23 @@ String _place(String? city, String label) {
   for (final part in parts) {
     if (RegExp(r'^[\d٠-٩۰-۹]+$').hasMatch(part)) {
       digits.add(part);
-    } else {
+    } else if (RegExp(r'^[A-Z]+$').hasMatch(part)) {
       letters.add(part);
-    }
-  }
-  // Also split glued forms like د99001 / 99001د
-  if (digits.isEmpty && letters.isEmpty && parts.length == 1) {
-    final only = parts.first;
-    final digitMatch = RegExp(r'[\d٠-٩۰-۹]+').firstMatch(only);
-    if (digitMatch != null) {
-      digits.add(digitMatch.group(0)!);
-      letters.add(only.replaceAll(RegExp(r'[\d٠-٩۰-۹]+'), '').trim());
+    } else {
+      // Glued token like D99001 / 99001D
+      final digitMatch = RegExp(r'[\d٠-٩۰-۹]+').firstMatch(part);
+      if (digitMatch != null) {
+        digits.add(digitMatch.group(0)!);
+        final letterOnly =
+            part.replaceAll(RegExp(r'[\d٠-٩۰-۹]+'), '').trim();
+        if (letterOnly.isNotEmpty) letters.add(letterOnly);
+      } else {
+        letters.add(part);
+      }
     }
   }
   if (digits.isEmpty) {
-    return (digits: raw.trim(), letters: '');
+    return (digits: normalized, letters: '');
   }
   return (
     digits: digits.join(' '),

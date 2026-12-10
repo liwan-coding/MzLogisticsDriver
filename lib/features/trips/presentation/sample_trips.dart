@@ -24,7 +24,7 @@ List<Trip> sampleHomeTrips() {
       deliveryAddress: 'المنطقة الحرة',
       scheduledDepartureAt: iso(now.subtract(const Duration(hours: 2))),
       assignedAt: iso(now.subtract(const Duration(hours: 5))),
-      truck: const Truck(id: 9001, plateNumber: 'أ 12345'),
+      truck: const Truck(id: 9001, plateNumber: '12345 A'),
     ),
     Trip(
       id: 900002,
@@ -36,7 +36,7 @@ List<Trip> sampleHomeTrips() {
       deliveryAddress: 'رسيل الصناعية',
       scheduledDepartureAt: iso(now.add(const Duration(hours: 6))),
       assignedAt: iso(now.subtract(const Duration(hours: 1))),
-      truck: const Truck(id: 9002, plateNumber: 'ب 67890'),
+      truck: const Truck(id: 9002, plateNumber: '67890 B'),
     ),
     Trip(
       id: 900003,
@@ -48,7 +48,7 @@ List<Trip> sampleHomeTrips() {
       deliveryAddress: 'ميناء الدقم',
       scheduledDepartureAt: iso(now.add(const Duration(days: 1))),
       assignedAt: iso(now.subtract(const Duration(minutes: 40))),
-      truck: const Truck(id: 9003, plateNumber: 'ج 11223'),
+      truck: const Truck(id: 9003, plateNumber: '11223 J'),
     ),
   ];
 }

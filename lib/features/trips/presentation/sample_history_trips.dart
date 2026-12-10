@@ -19,7 +19,7 @@ List<Trip> sampleHistoryTrips() {
       deliveryAddress: 'المنطقة الصناعية',
       scheduledDepartureAt: iso(now.subtract(const Duration(hours: 3))),
       assignedAt: iso(now.subtract(const Duration(hours: 5))),
-      truck: const Truck(id: 9100, plateNumber: 'د 99001'),
+      truck: const Truck(id: 9100, plateNumber: '99001 D'),
     ),
     Trip(
       id: 900101,
@@ -31,7 +31,7 @@ List<Trip> sampleHistoryTrips() {
       deliveryAddress: 'المنطقة الحرة',
       scheduledDepartureAt: iso(now.subtract(const Duration(days: 2))),
       assignedAt: iso(now.subtract(const Duration(days: 2, hours: 3))),
-      truck: const Truck(id: 9101, plateNumber: 'أ 44556'),
+      truck: const Truck(id: 9101, plateNumber: '44556 A'),
     ),
     Trip(
       id: 900102,
@@ -43,7 +43,7 @@ List<Trip> sampleHistoryTrips() {
       deliveryAddress: 'الغبرة',
       scheduledDepartureAt: iso(now.subtract(const Duration(days: 4))),
       assignedAt: iso(now.subtract(const Duration(days: 4, hours: 2))),
-      truck: const Truck(id: 9102, plateNumber: 'ب 77889'),
+      truck: const Truck(id: 9102, plateNumber: '77889 B'),
     ),
     Trip(
       id: 900103,
@@ -55,7 +55,7 @@ List<Trip> sampleHistoryTrips() {
       deliveryAddress: 'ميناء الدقم',
       scheduledDepartureAt: iso(now.subtract(const Duration(days: 6))),
       assignedAt: iso(now.subtract(const Duration(days: 6, hours: 1))),
-      truck: const Truck(id: 9103, plateNumber: 'ج 33445'),
+      truck: const Truck(id: 9103, plateNumber: '33445 J'),
     ),
   ];
 }
