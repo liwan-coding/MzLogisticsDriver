@@ -28,25 +28,26 @@ class HomeHeroTrip extends StatelessWidget {
     final progress =
         ((trip.status.progressIndex + 1) / total).clamp(0.12, 1.0);
     final date = _tripDate(context, trip);
-    final pickup = _placeName(trip.pickupCity, trip.pickupLabel);
-    final delivery = _placeName(trip.deliveryCity, trip.deliveryLabel);
-    final plate = trip.truck?.plateNumber;
 
-    // Grab-like action card: destination-first hierarchy, airy spacing,
-    // light chrome (soft shadow, no heavy border / nested gray box).
     return PressableScale(
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: const [
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: AppColors.line),
+          boxShadow: [
             BoxShadow(
-              color: Color(0x12000000),
-              blurRadius: 18,
-              offset: Offset(0, 6),
+              color: AppColors.primary.withValues(alpha: 0.12),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+            const BoxShadow(
+              color: Color(0x08000000),
+              blurRadius: 10,
+              offset: Offset(0, 3),
             ),
           ],
         ),
@@ -55,202 +56,70 @@ class HomeHeroTrip extends StatelessWidget {
           children: [
             Row(
               children: [
+                const _LivePulse(),
+                const SizedBox(width: 6),
+                Text(
+                  strings.t('home.live'),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const Spacer(),
                 StatusBadge(
                   status: trip.status,
                   label: strings.t(trip.status.labelKey),
                 ),
-                const Spacer(),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const _LivePulse(),
-                      const SizedBox(width: 5),
-                      Text(
-                        strings.t('home.live'),
-                        style: AppText.caption.copyWith(
-                          color: AppColors.primaryDark,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 14),
-            Text(
-              delivery,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.heading.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.3,
-                height: 1.15,
+            const SizedBox(height: 12),
+            Text(trip.reference, style: AppText.heading),
+            if (date != null) ...[
+              const SizedBox(height: 6),
+              _TripDateLine(
+                label: strings.t('trip.date'),
+                value: date,
               ),
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    pickup,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.body.copyWith(
-                      color: AppColors.muted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: AppColors.primary.withValues(alpha: 0.7),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    delivery,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: AppText.body.copyWith(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
+            ],
+            if (trip.truck?.plateNumber != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                trip.truck!.plateNumber!,
+                style: AppText.label.copyWith(color: AppColors.ink),
+              ),
+            ],
+            const SizedBox(height: 16),
+            _RouteMap(
+              pickupCity: _placeName(trip.pickupCity, trip.pickupLabel),
+              deliveryCity: _placeName(trip.deliveryCity, trip.deliveryLabel),
+              pickupLabel: strings.t('trip.pickup'),
+              deliveryLabel: strings.t('trip.delivery'),
+              progress: progress,
             ),
             const SizedBox(height: 16),
-            _SlimProgress(progress: progress),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  trip.reference,
-                  style: AppText.caption.copyWith(
-                    color: AppColors.muted,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (date != null)
-                  Text(
-                    '·  $date',
-                    style: AppText.caption.copyWith(color: AppColors.muted),
-                  ),
-                if (plate != null && plate.isNotEmpty)
-                  Text(
-                    '·  $plate',
-                    style: AppText.caption.copyWith(color: AppColors.muted),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
+            Container(
               width: double.infinity,
-              height: 48,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      strings.t('home.open_trip'),
-                      style: AppText.button.copyWith(color: AppColors.white),
-                    ),
-                    const SizedBox(width: 8),
-                    const _ForwardIcon(color: AppColors.white, size: 18),
-                  ],
-                ),
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    strings.t('home.open_trip'),
+                    style: AppText.button.copyWith(color: AppColors.white),
+                  ),
+                  const SizedBox(width: 8),
+                  const _ForwardIcon(color: AppColors.white, size: 18),
+                ],
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SlimProgress extends StatelessWidget {
-  const _SlimProgress({required this.progress});
-
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final factor = progress.clamp(0.12, 1.0);
-    return Column(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: SizedBox(
-            height: 6,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const ColoredBox(color: AppColors.primaryMuted),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FractionallySizedBox(
-                    widthFactor: factor,
-                    child: const ColoredBox(color: AppColors.primary),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              '${(factor * 100).round()}%',
-              style: AppText.caption.copyWith(
-                color: AppColors.primaryDark,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const Spacer(),
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.line, width: 1.6),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

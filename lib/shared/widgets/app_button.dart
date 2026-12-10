@@ -69,7 +69,7 @@ class AppButton extends StatelessWidget {
           elevation: tone == AppButtonTone.primary && enabled ? 0 : 0,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
             side: tone == AppButtonTone.ghost
                 ? const BorderSide(color: AppColors.line)
                 : BorderSide.none,

@@ -11,4 +11,6 @@ class AppSpacing {
   static const double radius = 16;
   static const double radiusSm = 12;
   static const double radiusLg = 22;
+  /// Fully circular / stadium (pill) edges for buttons & selected nav.
+  static const double radiusPill = 999;
 }

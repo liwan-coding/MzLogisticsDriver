@@ -53,24 +53,24 @@ class AppShell extends ConsumerWidget {
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+            border: const Border(top: BorderSide(color: AppColors.line)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, -6),
+                color: AppColors.ink.withValues(alpha: 0.04),
+                blurRadius: 16,
+                offset: const Offset(0, -4),
               ),
             ],
           ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++)
                     Expanded(
-                      child: _GrabNavButton(
+                      child: _ShellNavButton(
                         item: items[i],
                         selected: navigationShell.currentIndex == i,
                         onTap: () {
@@ -103,8 +103,8 @@ class _NavItem {
   final int badge;
 }
 
-class _GrabNavButton extends StatelessWidget {
-  const _GrabNavButton({
+class _ShellNavButton extends StatelessWidget {
+  const _ShellNavButton({
     required this.item,
     required this.selected,
     required this.onTap,
@@ -121,54 +121,52 @@ class _GrabNavButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.primarySoft : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.primarySoft : Colors.transparent,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Icon(
-                      selected ? item.selectedIcon : item.icon,
-                      color: color,
-                      size: 22,
-                    ),
-                    if (item.badge > 0)
-                      PositionedDirectional(
-                        top: -4,
-                        end: -8,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 16),
-                          height: 16,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.danger,
-                            borderRadius: BorderRadius.circular(99),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            item.badge > 99 ? '99+' : '${item.badge}',
-                            style: AppText.caption.copyWith(
-                              color: AppColors.white,
-                              fontSize: 9,
-                              height: 1,
-                              fontWeight: FontWeight.w800,
-                            ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    selected ? item.selectedIcon : item.icon,
+                    color: color,
+                    size: 22,
+                  ),
+                  if (item.badge > 0)
+                    PositionedDirectional(
+                      top: -5,
+                      end: -8,
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 16),
+                        height: 16,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          item.badge > 99 ? '99+' : '${item.badge}',
+                          style: AppText.caption.copyWith(
+                            color: AppColors.white,
+                            fontSize: 9,
+                            height: 1,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
               const SizedBox(height: 4),
               Text(

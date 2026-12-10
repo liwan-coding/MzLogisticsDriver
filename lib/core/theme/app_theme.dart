@@ -40,7 +40,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        centerTitle: true,
+        centerTitle: false,
         titleTextStyle: GoogleFonts.ibmPlexSansArabic(
           color: AppColors.ink,
           fontSize: AppText.headingSize,
@@ -91,7 +91,7 @@ class AppTheme {
           minimumSize: const Size(48, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           ),
           textStyle: AppText.button,
         ),
@@ -103,7 +103,7 @@ class AppTheme {
           minimumSize: const Size(48, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           ),
           textStyle: AppText.button,
         ),
