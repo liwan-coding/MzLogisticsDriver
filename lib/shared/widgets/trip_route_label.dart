@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Origin → destination route row that stays correct in RTL.
+/// Literal visual route: origin then ------> then destination.
 ///
-/// Uses a [Row] so Flutter lays out origin, then arrow, then destination
-/// in reading order. In RTL that paints as destination ← origin
-/// (e.g. نزوى ← مسقط for Muscat → Nizwa).
+/// Always paints left→right regardless of app RTL, e.g.
+/// `مسقط------> نزوى` for Muscat → Nizwa.
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -23,42 +22,51 @@ class TripRouteLabel extends StatelessWidget {
   final int maxLines;
   final bool softWrap;
 
+  static const String _arrow = '------>';
+
   @override
   Widget build(BuildContext context) {
     final textStyle = style ?? DefaultTextStyle.of(context).style;
-    final iconColor = arrowColor ?? textStyle.color;
-    final iconSize = (textStyle.fontSize ?? 14) + 2;
+    final arrowStyle = textStyle.copyWith(
+      color: arrowColor ?? textStyle.color,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.5,
+    );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            origin,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-            softWrap: softWrap,
-            style: textStyle,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              origin,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              softWrap: softWrap,
+              textAlign: TextAlign.start,
+              style: textStyle,
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: Icon(
-            Icons.arrow_forward_rounded,
-            size: iconSize,
-            color: iconColor,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              _arrow,
+              style: arrowStyle,
+            ),
           ),
-        ),
-        Flexible(
-          child: Text(
-            destination,
-            maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
-            softWrap: softWrap,
-            style: textStyle,
+          Flexible(
+            child: Text(
+              destination,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              softWrap: softWrap,
+              textAlign: TextAlign.start,
+              style: textStyle,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
