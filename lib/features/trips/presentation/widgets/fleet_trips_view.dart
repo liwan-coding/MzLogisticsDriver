@@ -353,11 +353,10 @@ class _DesktopBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               if (current != null)
-                _OrderTripCard(
+                _PremiumActiveTrip(
                   trip: current!,
                   strings: strings,
-                  isArabic: isArabic,
-                  onOpenDetails: () => onOpenTrip(current!),
+                  onTap: () => onOpenTrip(current!),
                 )
               else
                 _EmptyPanel(
@@ -378,7 +377,7 @@ class _DesktopBody extends StatelessWidget {
                 trailing: '${assigned.length}',
               ),
               const SizedBox(height: 12),
-              _OrderTripQueue(
+              _TimelineQueue(
                 trips: assigned,
                 strings: strings,
                 isArabic: isArabic,
@@ -423,11 +422,10 @@ class _MobileBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (current != null)
-          _OrderTripCard(
+          _PremiumActiveTrip(
             trip: current!,
             strings: strings,
-            isArabic: isArabic,
-            onOpenDetails: () => onOpenTrip(current!),
+            onTap: () => onOpenTrip(current!),
           )
         else
           _EmptyPanel(
@@ -440,7 +438,7 @@ class _MobileBody extends StatelessWidget {
           trailing: '${assigned.length}',
         ),
         const SizedBox(height: 12),
-        _OrderTripQueue(
+        _TimelineQueue(
           trips: assigned,
           strings: strings,
           isArabic: isArabic,
@@ -487,8 +485,183 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _OrderTripQueue extends StatelessWidget {
-  const _OrderTripQueue({
+class _PremiumActiveTrip extends StatelessWidget {
+  const _PremiumActiveTrip({
+    required this.trip,
+    required this.strings,
+    required this.onTap,
+  });
+
+  final Trip trip;
+  final AppStrings strings;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final pickup = _place(trip.pickupCity, trip.pickupLabel);
+    final delivery = _place(trip.deliveryCity, trip.deliveryLabel);
+    final progress =
+        ((trip.status.progressIndex + 1) / TripStatus.visibleFlow.length)
+            .clamp(0.18, 1.0);
+    final date = formatTripDate(
+      trip.tripDateRaw,
+      Localizations.localeOf(context).languageCode,
+    );
+
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.ink.withValues(alpha: 0.06),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.ink,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        strings.t('home.live'),
+                        style: AppText.caption.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  strings.t(trip.status.labelKey),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(
+              delivery,
+              style: AppText.display.copyWith(
+                fontSize: 28,
+                letterSpacing: -0.8,
+                height: 1.1,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TripRouteLabel(
+              origin: pickup,
+              destination: delivery,
+              style: AppText.body.copyWith(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+              arrowColor: AppColors.muted,
+            ),
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                backgroundColor: AppColors.surfaceAlt,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text(
+                  trip.reference,
+                  style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
+                ),
+                if (date != null) ...[
+                  Text('  ·  ', style: AppText.caption),
+                  Text(date, style: AppText.caption),
+                ],
+                const Spacer(),
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: AppText.caption.copyWith(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.ink,
+                  borderRadius: BorderRadius.circular(54 / 2),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      strings.t('home.open_trip'),
+                      style: AppText.button.copyWith(color: AppColors.white),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: AppColors.white,
+                        size: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TimelineQueue extends StatelessWidget {
+  const _TimelineQueue({
     required this.trips,
     required this.strings,
     required this.isArabic,
@@ -512,37 +685,30 @@ class _OrderTripQueue extends StatelessWidget {
 
     return Column(
       children: [
-        for (var i = 0; i < trips.length; i++) ...[
-          if (i > 0) const SizedBox(height: 14),
-          _OrderTripCard(
+        for (var i = 0; i < trips.length; i++)
+          _TimelineItem(
             trip: trips[i],
             strings: strings,
-            isArabic: isArabic,
-            onOpenDetails: () => onOpenTrip(trips[i]),
+            isLast: i == trips.length - 1,
+            onTap: () => onOpenTrip(trips[i]),
           ),
-        ],
       ],
     );
   }
 }
 
-class _OrderTripCard extends StatelessWidget {
-  const _OrderTripCard({
+class _TimelineItem extends StatelessWidget {
+  const _TimelineItem({
     required this.trip,
     required this.strings,
-    required this.isArabic,
-    required this.onOpenDetails,
+    required this.isLast,
+    required this.onTap,
   });
 
   final Trip trip;
   final AppStrings strings;
-  final bool isArabic;
-  final VoidCallback onOpenDetails;
-
-  bool get _inProgress {
-    final stage = trip.status.displayStage;
-    return stage != TripStatus.delivered && stage != TripStatus.cancelled;
-  }
+  final bool isLast;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -552,239 +718,96 @@ class _OrderTripCard extends StatelessWidget {
       trip.tripDateRaw,
       Localizations.localeOf(context).languageCode,
     );
-    final badge = _badgeFor(trip, isArabic);
-    final actionLabel = _inProgress
-        ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
-        : (isArabic ? 'عرض التفاصيل' : 'View details');
-    final metaParts = <String>[
-      if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
-      trip.reference,
-    ];
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.ink.withValues(alpha: 0.04),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Thumb(
-                inProgress: _inProgress,
-                cancelled: trip.status.displayStage == TripStatus.cancelled,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            delivery,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.title.copyWith(fontSize: 16),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _StatusBadge(
-                          label: badge.label,
-                          foreground: badge.fg,
-                          background: badge.bg,
-                        ),
-                      ],
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.ink, width: 2.5),
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: AppColors.line,
                     ),
-                    if (date != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        date,
-                        style: AppText.caption.copyWith(
-                          fontWeight: FontWeight.w600,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+              child: PressableScale(
+                onTap: onTap,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              trip.reference,
+                              style: AppText.title.copyWith(fontSize: 14),
+                            ),
+                            const SizedBox(height: 4),
+                            TripRouteLabel(
+                              origin: pickup,
+                              destination: delivery,
+                              style: AppText.caption.copyWith(
+                                color: AppColors.inkSoft,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              arrowColor: AppColors.inkSoft,
+                            ),
+                            if (date != null) ...[
+                              const SizedBox(height: 4),
+                              Text(date, style: AppText.caption),
+                            ],
+                          ],
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 8),
-                    TripRouteLabel(
-                      origin: pickup,
-                      destination: delivery,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.inkSoft,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                      arrowColor: AppColors.inkSoft,
-                    ),
-                    if (metaParts.isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(width: 8),
                       Text(
-                        metaParts.join('  ·  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        strings.t(trip.status.labelKey),
                         style: AppText.caption.copyWith(
                           color: AppColors.muted,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.muted,
+                      ),
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _ActionButton(
-            label: actionLabel,
-            onTap: onOpenDetails,
+            ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Thumb extends StatelessWidget {
-  const _Thumb({
-    required this.inProgress,
-    required this.cancelled,
-  });
-
-  final bool inProgress;
-  final bool cancelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = cancelled
-        ? AppColors.dangerSoft
-        : inProgress
-            ? AppColors.primarySoft
-            : AppColors.successSoft;
-    final fg = cancelled
-        ? AppColors.danger
-        : inProgress
-            ? AppColors.primary
-            : AppColors.success;
-    final icon = cancelled
-        ? Icons.cancel_outlined
-        : inProgress
-            ? Icons.local_shipping_rounded
-            : Icons.check_circle_outline_rounded;
-
-    return Container(
-      width: 72,
-      height: 72,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Icon(icon, color: fg, size: 30),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({
-    required this.label,
-    required this.foreground,
-    required this.background,
-  });
-
-  final String label;
-  final Color foreground;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        label,
-        style: AppText.caption.copyWith(
-          color: foreground,
-          fontWeight: FontWeight.w800,
-          fontSize: 11,
-        ),
-      ),
-    );
-  }
-}
-
-class _BadgeStyle {
-  const _BadgeStyle(this.label, this.fg, this.bg);
-  final String label;
-  final Color fg;
-  final Color bg;
-}
-
-_BadgeStyle _badgeFor(Trip trip, bool isArabic) {
-  final stage = trip.status.displayStage;
-  if (stage == TripStatus.cancelled) {
-    return _BadgeStyle(
-      isArabic ? 'ملغاة' : 'Canceled',
-      AppColors.danger,
-      AppColors.dangerSoft,
-    );
-  }
-  if (stage == TripStatus.delivered) {
-    return _BadgeStyle(
-      isArabic ? 'مكتملة' : 'Completed',
-      AppColors.success,
-      AppColors.successSoft,
-    );
-  }
-  return _BadgeStyle(
-    isArabic ? 'قيد التنفيذ' : 'In Progress',
-    AppColors.primaryDark,
-    AppColors.primarySoft,
-  );
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.onTap,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressableScale(
-      onTap: onTap,
-      child: Container(
-        height: 46,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: AppColors.primary, width: 1.4),
-        ),
-        child: Text(
-          label,
-          style: AppText.button.copyWith(
-            color: AppColors.white,
-            fontSize: 14,
-          ),
-        ),
       ),
     );
   }
