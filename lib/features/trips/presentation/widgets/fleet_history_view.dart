@@ -9,7 +9,6 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
-import '../../../../shared/widgets/trip_route_label.dart';
 
 enum HistoryStatusFilter { all, inProgress, completed, cancelled }
 
@@ -297,10 +296,20 @@ class _OrderHistoryCard extends StatelessWidget {
     final actionLabel = inProgress
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
-    final metaParts = <String>[
-      if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
-      trip.reference,
-    ];
+    final plate = trip.truck?.plateNumber?.trim();
+    final plateValue = (plate != null && plate.isNotEmpty) ? plate : '—';
+    final shipmentLine = isArabic
+        ? 'الشحنة: من $pickup الى $delivery'
+        : 'Shipment: from $pickup to $delivery';
+    final plateLine = isArabic
+        ? 'رقم السيارة: $plateValue'
+        : 'Vehicle number: $plateValue';
+    final detailStyle = AppText.caption.copyWith(
+      color: AppColors.inkSoft,
+      fontWeight: FontWeight.w600,
+      height: 1.45,
+      fontSize: 13,
+    );
 
     return Container(
       width: double.infinity,
@@ -361,28 +370,9 @@ class _OrderHistoryCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 8),
-                    TripRouteLabel(
-                      origin: pickup,
-                      destination: delivery,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.inkSoft,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                      arrowColor: AppColors.inkSoft,
-                    ),
-                    if (metaParts.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        metaParts.join('  ·  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.caption.copyWith(
-                          color: AppColors.muted,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                    Text(shipmentLine, style: detailStyle),
+                    const SizedBox(height: 4),
+                    Text(plateLine, style: detailStyle),
                   ],
                 ),
               ),
