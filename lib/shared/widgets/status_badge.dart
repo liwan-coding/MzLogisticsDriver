@@ -22,7 +22,8 @@ class StatusBadge extends StatelessWidget {
       TripStatus.delivered => AppColors.success,
       TripStatus.cancelled => AppColors.danger,
       TripStatus.inTransit => AppColors.primary,
-      _ => light ? AppColors.white : AppColors.primary,
+      TripStatus.assigned => AppColors.info,
+      _ => AppColors.ink,
     };
 
     return Container(
@@ -30,17 +31,14 @@ class StatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: light
             ? Colors.white.withValues(alpha: 0.16)
-            : color.withValues(alpha: 0.12),
+            : color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(99),
-        border: light
-            ? null
-            : Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Text(
         label,
         style: AppText.caption.copyWith(
           color: light ? AppColors.white : color,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );

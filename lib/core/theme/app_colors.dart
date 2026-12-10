@@ -3,34 +3,35 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  // Brand accent (used sparingly — CTAs, selected nav, live chips)
-  static const Color primary = Color(0xFFF25C05);
-  static const Color primaryDark = Color(0xFFD94E00);
-  static const Color primarySoft = Color(0xFFFFF1E6);
-  static const Color primaryMuted = Color(0xFFFFD8B8);
+  // Accent — used sparingly (CTAs, live dots, key highlights).
+  static const Color primary = Color(0xFFE85D04);
+  static const Color primaryDark = Color(0xFFC44D00);
+  static const Color primarySoft = Color(0xFFFFF4EC);
+  static const Color primaryMuted = Color(0xFFFFD9BF);
 
-  // Dispatch-board neutrals (match trips page canvas)
-  static const Color ink = Color(0xFF1C2430);
-  static const Color muted = Color(0xFF6B7785);
-  static const Color surface = Color(0xFFEEF1F4);
-  static const Color surfaceAlt = Color(0xFFE4E8ED);
+  // Deep charcoal / navy for emphasis (headers, sidebar, primary text).
+  static const Color ink = Color(0xFF0F172A);
+  static const Color inkSoft = Color(0xFF1E293B);
+  static const Color muted = Color(0xFF64748B);
+  static const Color surface = Color(0xFFF8FAFC);
+  static const Color surfaceAlt = Color(0xFFF1F5F9);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color line = Color(0xFFDCE2E8);
+  static const Color line = Color(0xFFE2E8F0);
   static const Color white = Color(0xFFFFFFFF);
   static const Color onPrimary = Color(0xFFFFFFFF);
 
-  static const Color success = Color(0xFF2F7A4F);
-  static const Color successSoft = Color(0xFFE4F6EC);
-  static const Color danger = Color(0xFFD6453D);
-  static const Color dangerSoft = Color(0xFFFDECEC);
-  static const Color info = Color(0xFF3A7CA5);
+  static const Color success = Color(0xFF0F766E);
+  static const Color successSoft = Color(0xFFCCFBF1);
+  static const Color danger = Color(0xFFDC2626);
+  static const Color dangerSoft = Color(0xFFFEE2E2);
+  static const Color info = Color(0xFF0369A1);
 
   /// Kept for older call sites that still name the brand color amber/navy.
   static const Color amber = primary;
   static const Color onAccent = onPrimary;
   static const Color navy = ink;
-  static const Color navyMuted = Color(0xFF9AA3AF);
-  static const Color accentFrom = Color(0xFFFF8A3D);
+  static const Color navyMuted = Color(0xFF94A3B8);
+  static const Color accentFrom = Color(0xFFF48C06);
   static const Color accentTo = primaryDark;
 
   static const LinearGradient accentGradient = LinearGradient(

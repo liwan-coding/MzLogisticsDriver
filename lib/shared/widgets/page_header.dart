@@ -36,8 +36,9 @@ class PageHeader extends StatelessWidget {
     final canPop = showBack && Navigator.of(context).canPop();
     final titleStyle = (largeTitle ? AppText.display : AppText.heading).copyWith(
       color: AppColors.ink,
-      fontSize: largeTitle ? 28 : AppText.headingSize,
+      fontWeight: FontWeight.w900,
       letterSpacing: -0.5,
+      fontSize: largeTitle ? 28 : 22,
     );
     final subtitleStyle = AppText.caption.copyWith(
       color: AppColors.muted,
@@ -50,21 +51,16 @@ class PageHeader extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
-          MediaQuery.paddingOf(context).top + 10,
+          MediaQuery.paddingOf(context).top + 12,
           AppSpacing.lg,
           16,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          border: Border(
-            bottom: BorderSide(color: AppColors.line),
-          ),
-        ),
+        color: AppColors.surface,
         child: Stack(
           alignment: Alignment.center,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: canPop ? 44 : 0),
+              padding: EdgeInsets.symmetric(horizontal: canPop ? 48 : 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -97,41 +93,27 @@ class PageHeader extends StatelessWidget {
               PositionedDirectional(
                 start: 0,
                 top: 0,
-                child: _HeaderIconButton(
-                  icon: Icons.arrow_back_rounded,
-                  onTap: () => Navigator.of(context).maybePop(),
+                child: Material(
+                  color: AppColors.white,
+                  shape: const CircleBorder(
+                    side: BorderSide(color: AppColors.line),
+                  ),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        color: AppColors.ink,
+                        size: 22,
+                      ),
+                    ),
+                  ),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Center(
-            child: Icon(icon, color: AppColors.ink, size: 22),
-          ),
         ),
       ),
     );

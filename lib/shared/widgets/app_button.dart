@@ -25,8 +25,9 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
     final colors = switch (tone) {
-      AppButtonTone.primary => (AppColors.primary, AppColors.onPrimary),
-      AppButtonTone.navy => (AppColors.ink, AppColors.white),
+      // Primary actions lean charcoal; orange reserved for accents.
+      AppButtonTone.primary => (AppColors.ink, AppColors.white),
+      AppButtonTone.navy => (AppColors.inkSoft, AppColors.white),
       AppButtonTone.danger => (AppColors.danger, AppColors.white),
       AppButtonTone.ghost => (AppColors.white, AppColors.ink),
     };

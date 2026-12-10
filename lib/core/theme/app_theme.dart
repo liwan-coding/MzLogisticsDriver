@@ -82,8 +82,8 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.onPrimary,
+          backgroundColor: AppColors.ink,
+          foregroundColor: AppColors.white,
           disabledBackgroundColor: AppColors.line,
           disabledForegroundColor: AppColors.muted,
           elevation: 0,

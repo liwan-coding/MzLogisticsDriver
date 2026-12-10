@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/models/trip.dart';
 import '../../../shared/widgets/async_states.dart';
 import '../../auth/providers/auth_controller.dart';
+import '../../notifications/providers/notifications_providers.dart';
 import '../../tracking/providers/background_tracking_controller.dart';
 import '../providers/trips_providers.dart';
 import 'sample_trips.dart';
@@ -35,11 +36,18 @@ class HomeScreen extends ConsumerWidget {
     final trips = ref.watch(tripsListProvider);
     final dashboard = ref.watch(dashboardProvider);
     final user = ref.watch(authControllerProvider).valueOrNull;
+    final unread = ref.watch(notificationsListProvider).maybeWhen(
+          data: (items) => items.where((item) => item.isUnread).length,
+          orElse: () => 0,
+        );
     final offline =
         trips.hasError &&
         errorMessageFor(trips.error!, strings.t('state.offline'), '') ==
             strings.t('state.offline');
     final firstName = (user?.name ?? '').trim().split(RegExp(r'\s+')).first;
+    final initial = firstName.isNotEmpty
+        ? firstName.substring(0, 1).toUpperCase()
+        : 'D';
     final isArabic = locale.languageCode == 'ar';
 
     return Scaffold(
@@ -101,6 +109,9 @@ class HomeScreen extends ConsumerWidget {
                   activeCount: home.activeCount,
                   usingSamples: usingSamples,
                   onOpenTrip: openTrip,
+                  userInitial: initial,
+                  notificationCount: unread,
+                  onNotifications: () => context.go('/notifications'),
                   onRefresh: () {
                     ref.invalidate(dashboardProvider);
                     return ref.refresh(tripsListProvider.future);
