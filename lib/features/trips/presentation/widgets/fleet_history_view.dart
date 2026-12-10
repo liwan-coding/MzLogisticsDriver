@@ -297,14 +297,15 @@ class _OrderHistoryCard extends StatelessWidget {
     final actionLabel = inProgress
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
-    final metaStyle = AppText.caption.copyWith(
-      color: AppColors.inkSoft,
-      fontWeight: FontWeight.w600,
-    );
+    final loadLabel = isArabic ? 'تحميل' : 'Pickup';
+    final dropLabel = isArabic ? 'تسليم' : 'Drop-off';
+    final dateLabel = isArabic ? 'التاريخ' : 'Date';
+    final tripIdLabel = isArabic ? 'رقم الرحلة' : 'Trip ID';
+    final plateLabel = isArabic ? 'اللوحة' : 'Plate';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(20),
@@ -318,6 +319,7 @@ class _OrderHistoryCard extends StatelessWidget {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,51 +334,25 @@ class _OrderHistoryCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            delivery,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.title.copyWith(fontSize: 16),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _StatusBadge(
-                          label: badge.label,
-                          foreground: badge.fg,
-                          background: badge.bg,
-                        ),
-                      ],
-                    ),
-                    if (date != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        date,
-                        style: AppText.caption.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _StatusBadge(
+                        label: badge.label,
+                        foreground: badge.fg,
+                        background: badge.bg,
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    TripRouteLabel(
-                      origin: pickup,
-                      destination: delivery,
-                      style: metaStyle,
-                      arrowColor: AppColors.inkSoft,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        if (trip.truck?.plateNumber != null)
-                          trip.truck!.plateNumber!,
-                        trip.reference,
-                      ].join('  ·  '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: metaStyle,
+                    const SizedBox(height: 10),
+                    _LabeledValue(
+                      label: loadLabel,
+                      value: pickup,
+                      emphasize: false,
+                    ),
+                    const SizedBox(height: 6),
+                    _LabeledValue(
+                      label: dropLabel,
+                      value: delivery,
+                      emphasize: true,
                     ),
                   ],
                 ),
@@ -384,10 +360,118 @@ class _OrderHistoryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.line),
+            ),
+            child: TripRouteLabel(
+              origin: pickup,
+              destination: delivery,
+              style: AppText.title.copyWith(
+                fontSize: 16,
+                letterSpacing: -0.2,
+              ),
+              arrowColor: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          if (date != null)
+            _MetaRow(label: dateLabel, value: date),
+          _MetaRow(label: tripIdLabel, value: trip.reference),
+          if (trip.truck?.plateNumber != null)
+            _MetaRow(label: plateLabel, value: trip.truck!.plateNumber!),
+          const SizedBox(height: 14),
           _ActionButton(
             label: actionLabel,
             filled: true,
             onTap: onOpenDetails,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LabeledValue extends StatelessWidget {
+  const _LabeledValue({
+    required this.label,
+    required this.value,
+    required this.emphasize,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 58,
+          child: Text(
+            label,
+            style: AppText.caption.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: emphasize
+                ? AppText.heading.copyWith(
+                    fontSize: 20,
+                    letterSpacing: -0.4,
+                    height: 1.15,
+                  )
+                : AppText.title.copyWith(fontSize: 16),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: AppText.caption.copyWith(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption.copyWith(
+                color: AppColors.ink,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
         ],
       ),
