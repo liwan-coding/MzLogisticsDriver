@@ -19,23 +19,19 @@ class TripHistoryScreen extends ConsumerWidget {
     final trips = ref.watch(completedTripsProvider);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
-    void previewOnly() {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isArabic
-                ? 'رحلة تجريبية للمعاينة فقط'
-                : 'Sample trip for preview only',
-          ),
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.ink,
-        ),
-      );
-    }
-
     void openTrip(Trip trip) {
       if (isSampleHistoryTrip(trip)) {
-        previewOnly();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isArabic
+                  ? 'رحلة تجريبية للمعاينة فقط'
+                  : 'Sample trip for preview only',
+            ),
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppColors.ink,
+          ),
+        );
         return;
       }
       context.push('/trips/${trip.id}');
@@ -63,24 +59,6 @@ class TripHistoryScreen extends ConsumerWidget {
             usingSamples: usingSamples,
             onRefresh: () => ref.refresh(completedTripsProvider.future),
             onOpenTrip: openTrip,
-            onTrackTrip: openTrip,
-            onReorderTrip: (trip) {
-              if (isSampleHistoryTrip(trip)) {
-                previewOnly();
-                return;
-              }
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isArabic
-                        ? 'سيتم دعم إعادة الطلب قريبًا'
-                        : 'Reorder coming soon',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: AppColors.ink,
-                ),
-              );
-            },
           );
         },
       ),

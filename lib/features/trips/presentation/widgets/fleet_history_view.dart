@@ -20,8 +20,6 @@ class FleetHistoryView extends StatefulWidget {
     required this.strings,
     required this.onOpenTrip,
     required this.onRefresh,
-    this.onTrackTrip,
-    this.onReorderTrip,
     this.usingSamples = false,
   });
 
@@ -29,8 +27,6 @@ class FleetHistoryView extends StatefulWidget {
   final AppStrings strings;
   final ValueChanged<Trip> onOpenTrip;
   final Future<void> Function() onRefresh;
-  final ValueChanged<Trip>? onTrackTrip;
-  final ValueChanged<Trip>? onReorderTrip;
   final bool usingSamples;
 
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
@@ -145,18 +141,8 @@ class _FleetHistoryViewState extends State<FleetHistoryView> {
                                     strings: widget.strings,
                                     isArabic: isArabic,
                                     inProgress: _isInProgress(filtered[i]),
-                                    onView: () =>
+                                    onOpenDetails: () =>
                                         widget.onOpenTrip(filtered[i]),
-                                    onPrimary: () {
-                                      final trip = filtered[i];
-                                      if (_isInProgress(trip)) {
-                                        (widget.onTrackTrip ??
-                                            widget.onOpenTrip)(trip);
-                                      } else {
-                                        (widget.onReorderTrip ??
-                                            widget.onOpenTrip)(trip);
-                                      }
-                                    },
                                   ),
                                 ],
                               ],
@@ -289,16 +275,14 @@ class _OrderHistoryCard extends StatelessWidget {
     required this.strings,
     required this.isArabic,
     required this.inProgress,
-    required this.onView,
-    required this.onPrimary,
+    required this.onOpenDetails,
   });
 
   final Trip trip;
   final AppStrings strings;
   final bool isArabic;
   final bool inProgress;
-  final VoidCallback onView;
-  final VoidCallback onPrimary;
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -309,10 +293,9 @@ class _OrderHistoryCard extends StatelessWidget {
       Localizations.localeOf(context).languageCode,
     );
     final badge = _badgeFor(trip, strings, isArabic);
-    final primaryLabel = inProgress
-        ? (isArabic ? 'تتبع' : 'Track')
-        : (isArabic ? 'إعادة الطلب' : 'Reorder');
-    final viewLabel = isArabic ? 'عرض' : 'View';
+    final actionLabel = inProgress
+        ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
+        : (isArabic ? 'عرض التفاصيل' : 'View details');
     final metaParts = <String>[
       '$pickup → $delivery',
       if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
@@ -393,24 +376,10 @@ class _OrderHistoryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _ActionButton(
-                  label: primaryLabel,
-                  filled: true,
-                  onTap: onPrimary,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _ActionButton(
-                  label: viewLabel,
-                  filled: false,
-                  onTap: onView,
-                ),
-              ),
-            ],
+          _ActionButton(
+            label: actionLabel,
+            filled: true,
+            onTap: onOpenDetails,
           ),
         ],
       ),
