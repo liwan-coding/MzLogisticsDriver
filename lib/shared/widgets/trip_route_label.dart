@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Route strip that stays readable as: origin then ` -----> ` then destination
+/// Route strip: origin then ` -----> ` then destination
 /// (e.g. `مسقط -----> نزوى` for Muscat → Nizwa).
 ///
-/// The surrounding page stays RTL: this widget aligns to the directional start
-/// (right in Arabic). Only the route strip itself uses an LTR [Row] so the
-/// arrow never mirrors or reorders via bidi.
+/// Outer alignment follows the ambient RTL/LTR page. The strip itself is
+/// wrapped in an LTR [Directionality] so ambient Arabic RTL cannot reverse
+/// the children or mirror `----->` into `<-----`.
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -24,56 +24,62 @@ class TripRouteLabel extends StatelessWidget {
   final int maxLines;
   final bool softWrap;
 
+  /// LTR embedding around the arrow so bidi never mirrors it.
+  static const String _arrow = '\u202A----->\u202C';
+
   @override
   Widget build(BuildContext context) {
     final textStyle = style ?? DefaultTextStyle.of(context).style;
     final color = arrowColor ?? textStyle.color ?? const Color(0xFF0F172A);
 
-    // Align with ambient RTL/LTR; do not force the page/slot into LTR.
     return Align(
+      // Stay with the RTL page (start = right in Arabic).
       alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        // Keep paint order: origin · -----> · destination (never flip).
+      child: Directionality(
+        // Isolate paint order from ambient RTL.
         textDirection: TextDirection.ltr,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 140),
-            child: Text(
-              origin,
-              maxLines: maxLines,
-              overflow: TextOverflow.ellipsis,
-              softWrap: softWrap,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.right,
-              style: textStyle,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              '----->',
-              textDirection: TextDirection.ltr,
-              style: textStyle.copyWith(
-                color: color,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
+        child: Row(
+          textDirection: TextDirection.ltr,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text(
+                origin,
+                maxLines: maxLines,
+                overflow: TextOverflow.ellipsis,
+                softWrap: softWrap,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: textStyle,
               ),
             ),
-          ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 140),
-            child: Text(
-              destination,
-              maxLines: maxLines,
-              overflow: TextOverflow.ellipsis,
-              softWrap: softWrap,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.left,
-              style: textStyle,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                _arrow,
+                textDirection: TextDirection.ltr,
+                style: textStyle.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
-          ),
-        ],
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text(
+                destination,
+                maxLines: maxLines,
+                overflow: TextOverflow.ellipsis,
+                softWrap: softWrap,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.left,
+                style: textStyle,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
