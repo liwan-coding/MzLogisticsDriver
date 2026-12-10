@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Literal left-to-right route: origin then ------> then destination.
+/// Literal left-to-right route: origin then ` -----> ` then destination.
 ///
-/// Uses an LTR [Row] plus a non-mirroring arrow icon so Arabic city names
-/// cannot flip the strip via bidi (e.g. stays `مسقط ------> نزوى`).
+/// Forced LTR so Arabic city names cannot flip the strip via bidi
+/// (e.g. stays `مسقط -----> نزوى` for Muscat → Nizwa).
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -26,7 +26,6 @@ class TripRouteLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final textStyle = style ?? DefaultTextStyle.of(context).style;
     final color = arrowColor ?? textStyle.color ?? const Color(0xFF0F172A);
-    final iconSize = (textStyle.fontSize ?? 14) + 4;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -49,28 +48,16 @@ class TripRouteLabel extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
+              // Clear readable gaps around the arrow strip.
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                '----->',
                 textDirection: TextDirection.ltr,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '-----',
-                    textDirection: TextDirection.ltr,
-                    style: textStyle.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_right_alt_rounded,
-                    size: iconSize,
-                    color: color,
-                    // Never mirror in RTL ambient direction.
-                    textDirection: TextDirection.ltr,
-                  ),
-                ],
+                style: textStyle.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
             ConstrainedBox(

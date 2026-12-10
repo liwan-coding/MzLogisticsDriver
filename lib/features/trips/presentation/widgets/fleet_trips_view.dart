@@ -9,6 +9,7 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
+import '../../../../shared/widgets/trip_route_label.dart';
 
 /// Complete trips dashboard redesign (desktop multi-column + mobile timeline).
 class FleetTripsView extends StatelessWidget {
@@ -556,7 +557,6 @@ class _OrderTripCard extends StatelessWidget {
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
     final metaParts = <String>[
-      '$pickup → $delivery',
       if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
       trip.reference,
     ];
@@ -618,16 +618,29 @@ class _OrderTripCard extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 6),
-                    Text(
-                      metaParts.join('  ·  '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: 8),
+                    TripRouteLabel(
+                      origin: pickup,
+                      destination: delivery,
                       style: AppText.caption.copyWith(
                         color: AppColors.inkSoft,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
                       ),
+                      arrowColor: AppColors.inkSoft,
                     ),
+                    if (metaParts.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        metaParts.join('  ·  '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption.copyWith(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
