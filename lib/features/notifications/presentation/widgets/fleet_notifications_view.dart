@@ -20,6 +20,7 @@ class FleetNotificationsView extends StatefulWidget {
     required this.onOpen,
     required this.onRefresh,
     required this.onMarkAllRead,
+    this.usingSamples = false,
   });
 
   final List<AppNotification> items;
@@ -27,6 +28,7 @@ class FleetNotificationsView extends StatefulWidget {
   final ValueChanged<AppNotification> onOpen;
   final Future<void> Function() onRefresh;
   final Future<void> Function() onMarkAllRead;
+  final bool usingSamples;
 
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -78,7 +80,8 @@ class _FleetNotificationsViewState extends State<FleetNotificationsView> {
                 child: _NotificationsHeader(
                   isArabic: isArabic,
                   unread: unread,
-                  canMarkAll: unread > 0 && !_marking,
+                  canMarkAll:
+                      !widget.usingSamples && unread > 0 && !_marking,
                   marking: _marking,
                   markAllLabel: widget.strings.t('notifications.mark_all'),
                   onMarkAll: () async {
@@ -102,6 +105,10 @@ class _FleetNotificationsViewState extends State<FleetNotificationsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (widget.usingSamples) ...[
+                        _SampleNote(isArabic: isArabic),
+                        const SizedBox(height: 16),
+                      ],
                       _StatsRow(
                         total: items.length,
                         unread: unread,
@@ -161,6 +168,34 @@ class _FleetNotificationsViewState extends State<FleetNotificationsView> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SampleNote extends StatelessWidget {
+  const _SampleNote({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Text(
+        isArabic
+            ? 'معاينة بعينات — تُستبدل عند وصول تنبيهات حقيقية'
+            : 'Sample preview — replaced when live alerts arrive',
+        style: AppText.caption.copyWith(
+          color: AppColors.muted,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

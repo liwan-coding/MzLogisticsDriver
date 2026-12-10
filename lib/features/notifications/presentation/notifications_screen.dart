@@ -8,6 +8,7 @@ import '../../../shared/models/app_notification.dart';
 import '../../../shared/widgets/async_states.dart';
 import '../data/notifications_repository.dart';
 import '../providers/notifications_providers.dart';
+import 'sample_notifications.dart';
 import 'widgets/fleet_notifications_view.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -17,6 +18,7 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     final items = ref.watch(notificationsListProvider);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -31,16 +33,27 @@ class NotificationsScreen extends ConsumerWidget {
           retryLabel: strings.t('state.retry'),
           onRetry: () => ref.invalidate(notificationsListProvider),
         ),
-        data: (notifications) => FleetNotificationsView(
-          items: notifications,
-          strings: strings,
-          onRefresh: () => ref.refresh(notificationsListProvider.future),
-          onMarkAllRead: () async {
-            await ref.read(notificationsRepositoryProvider).markAllRead();
-            ref.invalidate(notificationsListProvider);
-          },
-          onOpen: (item) => _open(context, ref, item),
-        ),
+        data: (notifications) {
+          final usingSamples = notifications.isEmpty;
+          final display =
+              usingSamples ? sampleNotifications() : notifications;
+          return FleetNotificationsView(
+            items: display,
+            strings: strings,
+            usingSamples: usingSamples,
+            onRefresh: () => ref.refresh(notificationsListProvider.future),
+            onMarkAllRead: () async {
+              await ref.read(notificationsRepositoryProvider).markAllRead();
+              ref.invalidate(notificationsListProvider);
+            },
+            onOpen: (item) => _open(
+              context,
+              ref,
+              item,
+              isArabic: isArabic,
+            ),
+          );
+        },
       ),
     );
   }
@@ -49,8 +62,26 @@ class NotificationsScreen extends ConsumerWidget {
 Future<void> _open(
   BuildContext context,
   WidgetRef ref,
-  AppNotification item,
-) async {
+  AppNotification item, {
+  required bool isArabic,
+}) async {
+  if (isSampleNotification(item)) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'تنبيه تجريبي للمعاينة فقط'
+                : 'Sample notification for preview only',
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.ink,
+        ),
+      );
+    }
+    return;
+  }
+
   final id = item.targetId;
   final path = item.targetType == 'trip' && id != null ? '/trips/$id' : null;
   if (item.isUnread) {

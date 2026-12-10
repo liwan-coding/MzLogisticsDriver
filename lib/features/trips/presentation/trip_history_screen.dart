@@ -6,6 +6,7 @@ import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/async_states.dart';
 import '../providers/trips_providers.dart';
+import 'sample_history_trips.dart';
 import 'widgets/fleet_history_view.dart';
 
 class TripHistoryScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class TripHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(stringsProvider);
     final trips = ref.watch(completedTripsProvider);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -29,12 +31,33 @@ class TripHistoryScreen extends ConsumerWidget {
           retryLabel: strings.t('state.retry'),
           onRetry: () => ref.invalidate(completedTripsProvider),
         ),
-        data: (items) => FleetHistoryView(
-          trips: items,
-          strings: strings,
-          onOpenTrip: (trip) => context.push('/trips/${trip.id}'),
-          onRefresh: () => ref.refresh(completedTripsProvider.future),
-        ),
+        data: (items) {
+          final usingSamples = items.isEmpty;
+          final display = usingSamples ? sampleHistoryTrips() : items;
+          return FleetHistoryView(
+            trips: display,
+            strings: strings,
+            usingSamples: usingSamples,
+            onRefresh: () => ref.refresh(completedTripsProvider.future),
+            onOpenTrip: (trip) {
+              if (isSampleHistoryTrip(trip)) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isArabic
+                          ? 'رحلة تجريبية للمعاينة فقط'
+                          : 'Sample trip for preview only',
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: AppColors.ink,
+                  ),
+                );
+                return;
+              }
+              context.push('/trips/${trip.id}');
+            },
+          );
+        },
       ),
     );
   }

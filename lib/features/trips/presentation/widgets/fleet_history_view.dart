@@ -22,12 +22,14 @@ class FleetHistoryView extends StatefulWidget {
     required this.strings,
     required this.onOpenTrip,
     required this.onRefresh,
+    this.usingSamples = false,
   });
 
   final List<Trip> trips;
   final AppStrings strings;
   final ValueChanged<Trip> onOpenTrip;
   final Future<void> Function() onRefresh;
+  final bool usingSamples;
 
   static const SystemUiOverlayStyle overlay = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -136,6 +138,10 @@ class _FleetHistoryViewState extends State<FleetHistoryView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (widget.usingSamples) ...[
+                        _SampleNote(isArabic: isArabic),
+                        const SizedBox(height: 16),
+                      ],
                       _StatsRow(
                         total: trips.length,
                         delivered: delivered,
@@ -206,6 +212,34 @@ class _FleetHistoryViewState extends State<FleetHistoryView> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SampleNote extends StatelessWidget {
+  const _SampleNote({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Text(
+        isArabic
+            ? 'معاينة بعينات — تُستبدل عند وصول سجل حقيقي'
+            : 'Sample preview — replaced when live history arrives',
+        style: AppText.caption.copyWith(
+          color: AppColors.muted,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
