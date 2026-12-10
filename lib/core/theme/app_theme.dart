@@ -15,7 +15,7 @@ class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.white,
+      scaffoldBackgroundColor: AppColors.surface,
       splashFactory: InkRipple.splashFactory,
     );
 

@@ -22,26 +22,39 @@ class StatusBadge extends StatelessWidget {
       TripStatus.delivered => AppColors.success,
       TripStatus.cancelled => AppColors.danger,
       TripStatus.inTransit => AppColors.primary,
-      _ => light ? AppColors.white : AppColors.primary,
+      TripStatus.assigned => AppColors.info,
+      _ => light ? AppColors.white : AppColors.primaryDark,
     };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: light
-            ? Colors.white.withValues(alpha: 0.16)
+            ? Colors.white.withValues(alpha: 0.18)
             : color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: light
-            ? null
-            : Border.all(color: color.withValues(alpha: 0.22)),
+        borderRadius: BorderRadius.circular(99),
+        border: light ? null : Border.all(color: color.withValues(alpha: 0.2)),
       ),
-      child: Text(
-        label,
-        style: AppText.caption.copyWith(
-          color: light ? AppColors.white : color,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            margin: const EdgeInsetsDirectional.only(end: 6),
+            decoration: BoxDecoration(
+              color: light ? AppColors.white : color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Text(
+            label,
+            style: AppText.caption.copyWith(
+              color: light ? AppColors.white : color,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
     );
   }

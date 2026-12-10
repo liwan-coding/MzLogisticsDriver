@@ -40,11 +40,12 @@ class TripSummaryCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(color: AppColors.line),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x0A1A120E),
-              blurRadius: 16,
-              offset: Offset(0, 6),
+              color: Color(0x14000000),
+              blurRadius: 18,
+              offset: Offset(0, 8),
             ),
           ],
         ),

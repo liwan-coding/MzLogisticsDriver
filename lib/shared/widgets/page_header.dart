@@ -37,8 +37,9 @@ class PageHeader extends StatelessWidget {
     final titleStyle = (largeTitle ? AppText.display : AppText.heading).copyWith(
       color: AppColors.ink,
       fontWeight: FontWeight.w900,
+      letterSpacing: -0.3,
     );
-    final subtitleStyle = AppText.label.copyWith(
+    final subtitleStyle = AppText.caption.copyWith(
       color: AppColors.muted,
       fontWeight: FontWeight.w600,
     );
@@ -49,9 +50,9 @@ class PageHeader extends StatelessWidget {
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
-          MediaQuery.paddingOf(context).top + 12,
+          MediaQuery.paddingOf(context).top + 10,
           AppSpacing.lg,
-          18,
+          14,
         ),
         decoration: const BoxDecoration(
           color: AppColors.white,
@@ -65,26 +66,24 @@ class PageHeader extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: canPop ? 44 : 0),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (subtitle != null && subtitleAbove) ...[
-                    Text(
-                      subtitle!,
-                      textAlign: TextAlign.center,
-                      style: subtitleStyle,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle!, style: subtitleStyle),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                   ],
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: titleStyle,
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(title, style: titleStyle),
                   ),
                   if (subtitle != null && !subtitleAbove) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      subtitle!,
-                      textAlign: TextAlign.center,
-                      style: subtitleStyle,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle!, style: subtitleStyle),
                     ),
                   ],
                   if (extra != null) ...[
@@ -119,10 +118,8 @@ class _HeaderIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      shape: const CircleBorder(
-        side: BorderSide(color: AppColors.line),
-      ),
+      color: AppColors.primarySoft,
+      shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
@@ -130,7 +127,7 @@ class _HeaderIconButton extends StatelessWidget {
           width: 40,
           height: 40,
           child: Center(
-            child: Icon(icon, color: AppColors.ink, size: 22),
+            child: Icon(icon, color: AppColors.primaryDark, size: 22),
           ),
         ),
       ),

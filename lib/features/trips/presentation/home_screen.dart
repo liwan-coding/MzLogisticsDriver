@@ -160,85 +160,101 @@ class HomeScreen extends ConsumerWidget {
                             Appear(
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
+                                  horizontal: 16,
                                   vertical: 8,
                                 ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      title,
-                                      textAlign: TextAlign.center,
-                                      style: AppText.heading.copyWith(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w900,
-                                        color: AppColors.ink,
-                                      ),
+                                child: Material(
+                                  color: AppColors.white,
+                                  elevation: 2,
+                                  shadowColor: const Color(0x1A000000),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      14,
+                                      16,
+                                      14,
                                     ),
-                                    if (home.activeCount > 0) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(99),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x14000000),
-                                              blurRadius: 10,
-                                              offset: Offset(0, 3),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                title,
+                                                style: AppText.heading.copyWith(
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.w900,
+                                                  color: AppColors.ink,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 6,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.primarySoft,
+                                                borderRadius:
+                                                    BorderRadius.circular(99),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Container(
+                                                    width: 8,
+                                                    height: 8,
+                                                    decoration:
+                                                        const BoxDecoration(
+                                                      color: AppColors.primary,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Text(
+                                                    home.activeCount > 0
+                                                        ? strings.t(
+                                                            'home.active_count',
+                                                            {
+                                                              'count':
+                                                                  '${home.activeCount}',
+                                                            },
+                                                          )
+                                                        : (isArabic
+                                                            ? 'متاح'
+                                                            : 'Available'),
+                                                    style: AppText.caption
+                                                        .copyWith(
+                                                      color: AppColors
+                                                          .primaryDark,
+                                                      fontWeight:
+                                                          FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ],
                                         ),
-                                        child: Text(
-                                          strings.t('home.active_count', {
-                                            'count': '${home.activeCount}',
-                                          }),
-                                          style: AppText.caption.copyWith(
-                                            color: AppColors.ink,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    if (usingSamples) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 6,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          border: Border.all(
-                                            color: AppColors.line,
-                                          ),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x10000000),
-                                              blurRadius: 8,
-                                              offset: Offset(0, 2),
+                                        if (usingSamples) ...[
+                                          const SizedBox(height: 10),
+                                          Text(
+                                            isArabic
+                                                ? 'معاينة بعينات — لا بيانات من الخادم'
+                                                : 'Preview samples — no server trips',
+                                            style: AppText.caption.copyWith(
+                                              color: AppColors.muted,
+                                              fontWeight: FontWeight.w600,
                                             ),
-                                          ],
-                                        ),
-                                        child: Text(
-                                          isArabic
-                                              ? 'معاينة بعينات — لا بيانات من الخادم'
-                                              : 'Preview samples — no server trips',
-                                          textAlign: TextAlign.center,
-                                          style: AppText.caption.copyWith(
-                                            color: AppColors.muted,
-                                            fontWeight: FontWeight.w600,
                                           ),
-                                        ),
-                                      ),
-                                    ],
-                                  ],
+                                        ],
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -412,7 +428,7 @@ class _MapCenterPin extends StatelessWidget {
                 child: const Icon(
                   Icons.location_on_rounded,
                   size: 28,
-                  color: AppColors.primary,
+                  color: AppColors.primaryDark,
                 ),
               ),
               Container(
@@ -420,7 +436,7 @@ class _MapCenterPin extends StatelessWidget {
                 height: 10,
                 margin: const EdgeInsets.only(top: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.28),
+                  color: AppColors.primary.withValues(alpha: 0.35),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -611,16 +627,15 @@ class _RoundGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Light soft disc — never a black filled panel.
+    // Soft mint disc — Grab-like, never a dark panel.
     return Container(
       width: 32,
       height: 32,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+      decoration: const BoxDecoration(
+        color: AppColors.primarySoft,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.line),
       ),
-      child: Icon(icon, color: AppColors.ink, size: 16),
+      child: Icon(icon, color: AppColors.primaryDark, size: 16),
     );
   }
 }
