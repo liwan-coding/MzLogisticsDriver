@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Literal visual route: origin then ------> then destination.
 ///
-/// Always paints left→right regardless of app RTL, e.g.
-/// `مسقط------> نزوى` for Muscat → Nizwa.
+/// Forced LTR widget order + Unicode LTR overrides so Arabic city names
+/// cannot bidi-mirror the arrow into `<------`.
+/// Example: `مسقط------> نزوى` for Muscat → Nizwa.
 class TripRouteLabel extends StatelessWidget {
   const TripRouteLabel({
     super.key,
@@ -22,7 +23,8 @@ class TripRouteLabel extends StatelessWidget {
   final int maxLines;
   final bool softWrap;
 
-  static const String _arrow = '------>';
+  /// LRO ... PDF keeps the glyph sequence left-to-right.
+  static const String _arrow = '\u202D------>\u202C';
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,7 @@ class TripRouteLabel extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
         children: [
           Flexible(
             child: Text(
@@ -44,7 +47,8 @@ class TripRouteLabel extends StatelessWidget {
               maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               softWrap: softWrap,
-              textAlign: TextAlign.start,
+              textAlign: TextAlign.left,
+              textDirection: TextDirection.rtl,
               style: textStyle,
             ),
           ),
@@ -52,6 +56,7 @@ class TripRouteLabel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               _arrow,
+              textDirection: TextDirection.ltr,
               style: arrowStyle,
             ),
           ),
@@ -61,7 +66,8 @@ class TripRouteLabel extends StatelessWidget {
               maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               softWrap: softWrap,
-              textAlign: TextAlign.start,
+              textAlign: TextAlign.left,
+              textDirection: TextDirection.rtl,
               style: textStyle,
             ),
           ),
