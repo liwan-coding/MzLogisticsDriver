@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/locale_controller.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/models/trip.dart';
 import '../../../shared/widgets/async_states.dart';
 import '../providers/trips_providers.dart';
 import 'sample_history_trips.dart';
@@ -17,6 +18,28 @@ class TripHistoryScreen extends ConsumerWidget {
     final strings = ref.watch(stringsProvider);
     final trips = ref.watch(completedTripsProvider);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    void previewOnly() {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isArabic
+                ? 'رحلة تجريبية للمعاينة فقط'
+                : 'Sample trip for preview only',
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.ink,
+        ),
+      );
+    }
+
+    void openTrip(Trip trip) {
+      if (isSampleHistoryTrip(trip)) {
+        previewOnly();
+        return;
+      }
+      context.push('/trips/${trip.id}');
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -39,22 +62,24 @@ class TripHistoryScreen extends ConsumerWidget {
             strings: strings,
             usingSamples: usingSamples,
             onRefresh: () => ref.refresh(completedTripsProvider.future),
-            onOpenTrip: (trip) {
+            onOpenTrip: openTrip,
+            onTrackTrip: openTrip,
+            onReorderTrip: (trip) {
               if (isSampleHistoryTrip(trip)) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      isArabic
-                          ? 'رحلة تجريبية للمعاينة فقط'
-                          : 'Sample trip for preview only',
-                    ),
-                    behavior: SnackBarBehavior.floating,
-                    backgroundColor: AppColors.ink,
-                  ),
-                );
+                previewOnly();
                 return;
               }
-              context.push('/trips/${trip.id}');
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    isArabic
+                        ? 'سيتم دعم إعادة الطلب قريبًا'
+                        : 'Reorder coming soon',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: AppColors.ink,
+                ),
+              );
             },
           );
         },

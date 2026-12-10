@@ -3,12 +3,24 @@ import '../../../shared/models/trip_status.dart';
 import '../../../shared/models/truck.dart';
 import 'sample_trips.dart';
 
-/// Temporary completed trips for السجل when the API list is empty.
+/// Temporary trips for السجل when the API list is empty.
 List<Trip> sampleHistoryTrips() {
   final now = DateTime.now().toUtc();
   String iso(DateTime value) => value.toIso8601String();
 
   return [
+    Trip(
+      id: 900100,
+      reference: 'TRP-SAMPLE-H100',
+      status: TripStatus.inTransit,
+      pickupCity: 'مسقط',
+      pickupAddress: 'ميناء السلطان قابوس',
+      deliveryCity: 'نزوى',
+      deliveryAddress: 'المنطقة الصناعية',
+      scheduledDepartureAt: iso(now.subtract(const Duration(hours: 3))),
+      assignedAt: iso(now.subtract(const Duration(hours: 5))),
+      truck: const Truck(id: 9100, plateNumber: 'د 99001'),
+    ),
     Trip(
       id: 900101,
       reference: 'TRP-SAMPLE-H101',
