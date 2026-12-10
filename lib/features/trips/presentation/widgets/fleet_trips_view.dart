@@ -9,7 +9,6 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
-import '../../../../shared/widgets/trip_route_label.dart';
 
 /// Complete trips dashboard redesign (desktop multi-column + mobile timeline).
 class FleetTripsView extends StatelessWidget {
@@ -498,6 +497,7 @@ class _PremiumActiveTrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final pickup = _place(trip.pickupCity, trip.pickupLabel);
     final delivery = _place(trip.deliveryCity, trip.deliveryLabel);
     final progress =
@@ -507,6 +507,7 @@ class _PremiumActiveTrip extends StatelessWidget {
       trip.tripDateRaw,
       Localizations.localeOf(context).languageCode,
     );
+    final status = _tripStatusStyle(trip.status.displayStage, strings);
 
     return PressableScale(
       onTap: onTap,
@@ -514,11 +515,12 @@ class _PremiumActiveTrip extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: const Color(0xFFFFF6EF),
           borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.primaryMuted),
           boxShadow: [
             BoxShadow(
-              color: AppColors.ink.withValues(alpha: 0.06),
+              color: AppColors.primary.withValues(alpha: 0.12),
               blurRadius: 28,
               offset: const Offset(0, 12),
             ),
@@ -560,41 +562,42 @@ class _PremiumActiveTrip extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                Text(
-                  strings.t(trip.status.labelKey),
-                  style: AppText.caption.copyWith(
-                    color: AppColors.primaryDark,
-                    fontWeight: FontWeight.w800,
-                  ),
+                _StatusPill(
+                  label: status.label,
+                  foreground: status.fg,
+                  background: status.bg,
                 ),
               ],
             ),
-            const SizedBox(height: 18),
-            Text(
-              delivery,
-              style: AppText.display.copyWith(
-                fontSize: 28,
-                letterSpacing: -0.8,
-                height: 1.1,
+            const SizedBox(height: 16),
+            _StopLine(
+              color: const Color(0xFF059669),
+              ring: const Color(0xFFA7F3D0),
+              label: isArabic ? 'تحميل' : 'Pickup',
+              value: pickup,
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 5),
+              child: Container(
+                width: 2,
+                height: 10,
+                color: const Color(0xFFFDBA74),
               ),
             ),
-            const SizedBox(height: 8),
-            TripRouteLabel(
-              origin: pickup,
-              destination: delivery,
-              style: AppText.body.copyWith(
-                color: AppColors.muted,
-                fontWeight: FontWeight.w600,
-              ),
-              arrowColor: AppColors.muted,
+            _StopLine(
+              color: AppColors.primary,
+              ring: AppColors.primaryMuted,
+              label: isArabic ? 'تسليم' : 'Drop-off',
+              value: delivery,
+              emphasize: true,
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 8,
-                backgroundColor: AppColors.surfaceAlt,
+                backgroundColor: AppColors.white,
                 color: AppColors.primary,
               ),
             ),
@@ -619,7 +622,7 @@ class _PremiumActiveTrip extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             SizedBox(
               width: double.infinity,
               height: 54,
@@ -685,29 +688,29 @@ class _TimelineQueue extends StatelessWidget {
 
     return Column(
       children: [
-        for (var i = 0; i < trips.length; i++)
-          _TimelineItem(
-            trip: trips[i],
+        for (final trip in trips)
+          _RideTripCard(
+            trip: trip,
             strings: strings,
-            isLast: i == trips.length - 1,
-            onTap: () => onOpenTrip(trips[i]),
+            isArabic: isArabic,
+            onTap: () => onOpenTrip(trip),
           ),
       ],
     );
   }
 }
 
-class _TimelineItem extends StatelessWidget {
-  const _TimelineItem({
+class _RideTripCard extends StatelessWidget {
+  const _RideTripCard({
     required this.trip,
     required this.strings,
-    required this.isLast,
+    required this.isArabic,
     required this.onTap,
   });
 
   final Trip trip;
   final AppStrings strings;
-  final bool isLast;
+  final bool isArabic;
   final VoidCallback onTap;
 
   @override
@@ -718,99 +721,311 @@ class _TimelineItem extends StatelessWidget {
       trip.tripDateRaw,
       Localizations.localeOf(context).languageCode,
     );
+    final stage = trip.status.displayStage;
+    final cancelled = stage == TripStatus.cancelled;
+    final completed = stage == TripStatus.delivered;
+    final inProgress = !cancelled && !completed;
+    final status = _tripStatusStyle(stage, strings);
+    final tone = _cardTone(stage);
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 28,
-            child: Column(
-              children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.ink, width: 2.5),
-                  ),
-                ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: AppColors.line,
-                    ),
-                  ),
-              ],
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.fromLTRB(12, 14, 10, 14),
+        decoration: BoxDecoration(
+          color: tone.bg,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: tone.border),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _RouteThumb(
+              inProgress: inProgress,
+              cancelled: cancelled,
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
-              child: PressableScale(
-                onTap: onTap,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.line),
-                  ),
-                  child: Row(
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              trip.reference,
-                              style: AppText.title.copyWith(fontSize: 14),
-                            ),
-                            const SizedBox(height: 4),
-                            TripRouteLabel(
-                              origin: pickup,
-                              destination: delivery,
-                              style: AppText.caption.copyWith(
-                                color: AppColors.inkSoft,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              arrowColor: AppColors.inkSoft,
-                            ),
-                            if (date != null) ...[
-                              const SizedBox(height: 4),
-                              Text(date, style: AppText.caption),
-                            ],
-                          ],
+                        child: Text(
+                          date ?? trip.reference,
+                          style: AppText.caption.copyWith(
+                            color: AppColors.inkSoft,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        strings.t(trip.status.labelKey),
-                        style: AppText.caption.copyWith(
-                          color: AppColors.muted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.muted,
+                      _StatusPill(
+                        label: status.label,
+                        foreground: status.fg,
+                        background: status.bg,
                       ),
                     ],
                   ),
-                ),
+                  if (date != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      trip.reference,
+                      style: AppText.caption.copyWith(
+                        color: AppColors.muted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  _StopLine(
+                    color: const Color(0xFF059669),
+                    ring: const Color(0xFFA7F3D0),
+                    label: isArabic ? 'تحميل' : 'Pickup',
+                    value: pickup,
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 5),
+                    child: Container(
+                      width: 2,
+                      height: 10,
+                      color: const Color(0xFFFDBA74),
+                    ),
+                  ),
+                  _StopLine(
+                    color: AppColors.primary,
+                    ring: AppColors.primaryMuted,
+                    label: isArabic ? 'تسليم' : 'Drop-off',
+                    value: delivery,
+                    emphasize: true,
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                color: status.fg,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _RouteThumb extends StatelessWidget {
+  const _RouteThumb({
+    required this.inProgress,
+    required this.cancelled,
+  });
+
+  final bool inProgress;
+  final bool cancelled;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = cancelled
+        ? const Color(0xFFFEE2E2)
+        : inProgress
+            ? const Color(0xFFFFE8D6)
+            : const Color(0xFFD1FAE5);
+    final fg = cancelled
+        ? AppColors.danger
+        : inProgress
+            ? AppColors.primaryDark
+            : const Color(0xFF047857);
+    final border = cancelled
+        ? const Color(0xFFFECACA)
+        : inProgress
+            ? AppColors.primaryMuted
+            : const Color(0xFF6EE7B7);
+
+    return Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            bg,
+            Color.lerp(bg, Colors.white, 0.35)!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: border, width: 1.4),
+      ),
+      child: Icon(
+        cancelled ? Icons.cancel_rounded : Icons.route_rounded,
+        color: fg,
+        size: 28,
+      ),
+    );
+  }
+}
+
+class _StopLine extends StatelessWidget {
+  const _StopLine({
+    required this.color,
+    required this.ring,
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final Color color;
+  final Color ring;
+  final String label;
+  final String value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: ring,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 3),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppText.caption.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 11,
+                  letterSpacing: 0.2,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: emphasize
+                    ? AppText.title.copyWith(
+                        fontSize: 16,
+                        color: AppColors.ink,
+                      )
+                    : AppText.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.inkSoft,
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({
+    required this.label,
+    required this.foreground,
+    required this.background,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: foreground.withValues(alpha: 0.28)),
+      ),
+      child: Text(
+        label,
+        style: AppText.caption.copyWith(
+          color: foreground,
+          fontWeight: FontWeight.w900,
+          fontSize: 11,
+        ),
+      ),
+    );
+  }
+}
+
+({Color bg, Color border}) _cardTone(TripStatus stage) {
+  return switch (stage) {
+    TripStatus.cancelled => (
+        bg: const Color(0xFFFFF1F1),
+        border: const Color(0xFFFECACA),
+      ),
+    TripStatus.delivered => (
+        bg: const Color(0xFFECFBF6),
+        border: const Color(0xFF99F6E4),
+      ),
+    TripStatus.inTransit => (
+        bg: const Color(0xFFFFF0E6),
+        border: const Color(0xFFFDBA74),
+      ),
+    TripStatus.loaded => (
+        bg: const Color(0xFFFFF6EF),
+        border: AppColors.primaryMuted,
+      ),
+    _ => (
+        bg: const Color(0xFFFFF8F3),
+        border: AppColors.primaryMuted,
+      ),
+  };
+}
+
+({String label, Color fg, Color bg}) _tripStatusStyle(
+  TripStatus stage,
+  AppStrings strings,
+) {
+  return switch (stage) {
+    TripStatus.cancelled => (
+        label: strings.t(stage.labelKey),
+        fg: const Color(0xFFB91C1C),
+        bg: const Color(0xFFFEE2E2),
+      ),
+    TripStatus.delivered => (
+        label: strings.t(stage.labelKey),
+        fg: const Color(0xFF047857),
+        bg: const Color(0xFFD1FAE5),
+      ),
+    TripStatus.inTransit => (
+        label: strings.t(stage.labelKey),
+        fg: const Color(0xFFC2410C),
+        bg: const Color(0xFFFFEDD5),
+      ),
+    TripStatus.loaded => (
+        label: strings.t(stage.labelKey),
+        fg: AppColors.primaryDark,
+        bg: const Color(0xFFFFE8D6),
+      ),
+    _ => (
+        label: strings.t(stage.labelKey),
+        fg: AppColors.primaryDark,
+        bg: const Color(0xFFFFE8D6),
+      ),
+  };
 }
 
 class _EmptyPanel extends StatelessWidget {
