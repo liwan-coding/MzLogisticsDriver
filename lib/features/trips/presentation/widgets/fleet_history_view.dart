@@ -304,7 +304,7 @@ class _OrderHistoryCard extends StatelessWidget {
     final shipmentLine = isArabic
         ? 'الشحنة: من $pickup الى $delivery'
         : 'Shipment: from $pickup to $delivery';
-    final plateLabel = isArabic ? 'رقم السيارة: ' : 'Vehicle number: ';
+    final plateLabel = isArabic ? 'رقم السيارة:' : 'Vehicle number:';
     final refLine = isArabic ? 'رقم الشحنة: $ref' : 'Shipment number: $ref';
     final detailStyle = AppText.body.copyWith(
       color: AppColors.inkSoft,
@@ -380,6 +380,8 @@ class _OrderHistoryCard extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(plateLabel, style: detailStyle),
+                        // Explicit gap so `رقم السيارة: 99001 D` stays readable in RTL.
+                        const SizedBox(width: 8),
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Row(
