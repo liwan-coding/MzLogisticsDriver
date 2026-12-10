@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
+import '../../../../shared/widgets/trip_route_label.dart';
 
 class TripSummaryCard extends StatelessWidget {
   const TripSummaryCard({
@@ -63,10 +64,9 @@ class TripSummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(
-              '$pickup  →  $delivery',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            TripRouteLabel(
+              origin: pickup,
+              destination: delivery,
               style: AppText.body.copyWith(fontWeight: FontWeight.w600),
             ),
             if (date != null) ...[

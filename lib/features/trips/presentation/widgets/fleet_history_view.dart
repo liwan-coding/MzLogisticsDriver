@@ -9,6 +9,7 @@ import '../../../../core/utils/breakpoints.dart';
 import '../../../../shared/models/trip.dart';
 import '../../../../shared/models/trip_status.dart';
 import '../../../../shared/widgets/pressable_scale.dart';
+import '../../../../shared/widgets/trip_route_label.dart';
 
 enum HistoryStatusFilter { all, inProgress, completed, cancelled }
 
@@ -296,11 +297,10 @@ class _OrderHistoryCard extends StatelessWidget {
     final actionLabel = inProgress
         ? (isArabic ? 'متابعة التفاصيل' : 'Continue details')
         : (isArabic ? 'عرض التفاصيل' : 'View details');
-    final metaParts = <String>[
-      '$pickup → $delivery',
-      if (trip.truck?.plateNumber != null) trip.truck!.plateNumber!,
-      trip.reference,
-    ];
+    final metaStyle = AppText.caption.copyWith(
+      color: AppColors.inkSoft,
+      fontWeight: FontWeight.w600,
+    );
 
     return Container(
       width: double.infinity,
@@ -361,14 +361,22 @@ class _OrderHistoryCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 6),
+                    TripRouteLabel(
+                      origin: pickup,
+                      destination: delivery,
+                      style: metaStyle,
+                      arrowColor: AppColors.inkSoft,
+                    ),
+                    const SizedBox(height: 4),
                     Text(
-                      metaParts.join('  ·  '),
-                      maxLines: 2,
+                      [
+                        if (trip.truck?.plateNumber != null)
+                          trip.truck!.plateNumber!,
+                        trip.reference,
+                      ].join('  ·  '),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.inkSoft,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: metaStyle,
                     ),
                   ],
                 ),
