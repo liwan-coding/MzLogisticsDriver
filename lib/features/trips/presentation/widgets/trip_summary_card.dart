@@ -117,7 +117,7 @@ class TripSummaryCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  borderRadius: BorderRadius.circular(48 / 2),
                 ),
                 child: Text(
                   strings.t('home.open_trip'),

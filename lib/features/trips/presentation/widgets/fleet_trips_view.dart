@@ -126,7 +126,13 @@ class FleetTripsView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: _line),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x10000000),
+                              blurRadius: 16,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Column(
@@ -293,11 +299,18 @@ class _MetricChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: tone.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: tone.withValues(alpha: 0.18)),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: FleetTripsView._line),
+        boxShadow: [
+          BoxShadow(
+            color: tone.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,11 +319,12 @@ class _MetricChip extends StatelessWidget {
             value,
             style: AppText.heading.copyWith(
               color: tone,
-              fontSize: 20,
+              fontSize: 22,
               height: 1,
+              letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             label,
             maxLines: 1,
@@ -450,12 +464,11 @@ class _DispatchActiveCard extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: FleetTripsView._line),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 22,
+              color: Color(0x16000000),
+              blurRadius: 24,
               offset: Offset(0, 10),
             ),
           ],
@@ -463,15 +476,15 @@ class _DispatchActiveCard extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
               child: Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
                       color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(14),
+                      shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.local_shipping_rounded,
@@ -512,13 +525,13 @@ class _DispatchActiveCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF7F8FA),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
                 ),
                 child: Column(
                   children: [
@@ -565,7 +578,7 @@ class _DispatchActiveCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
                         value: progress,
-                        minHeight: 7,
+                        minHeight: 8,
                         backgroundColor: const Color(0xFFE3E7EC),
                         color: AppColors.primary,
                       ),
@@ -575,14 +588,22 @@ class _DispatchActiveCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
               child: SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 52,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(999),
+                    // Stadium ends = half of button height.
+                    borderRadius: BorderRadius.circular(52 / 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.28),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
                   ),
                   child: Center(
                     child: Row(

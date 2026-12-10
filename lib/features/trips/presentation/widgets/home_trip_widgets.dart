@@ -99,11 +99,11 @@ class HomeHeroTrip extends StatelessWidget {
             const SizedBox(height: 16),
             Container(
               width: double.infinity,
-              height: 50,
+              height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.primary,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                borderRadius: BorderRadius.circular(52 / 2),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,

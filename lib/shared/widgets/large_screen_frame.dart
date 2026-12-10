@@ -15,17 +15,17 @@ class LargeScreenFrame extends StatelessWidget {
     }
 
     return ColoredBox(
-      color: AppColors.surfaceAlt,
+      color: AppColors.surface,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Breakpoints.frameMaxWidth),
             child: Material(
-              color: AppColors.surface,
-              elevation: 8,
-              shadowColor: AppColors.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(24),
+              color: AppColors.white,
+              elevation: 10,
+              shadowColor: AppColors.ink.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(28),
               clipBehavior: Clip.antiAlias,
               child: child,
             ),

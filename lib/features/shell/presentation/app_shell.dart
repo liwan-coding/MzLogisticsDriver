@@ -53,19 +53,19 @@ class AppShell extends ConsumerWidget {
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.white,
-            border: const Border(top: BorderSide(color: AppColors.line)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, -4),
+                color: AppColors.ink.withValues(alpha: 0.07),
+                blurRadius: 20,
+                offset: const Offset(0, -6),
               ),
             ],
           ),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++)

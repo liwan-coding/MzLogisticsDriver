@@ -90,9 +90,7 @@ class AppTheme {
           shadowColor: Colors.transparent,
           minimumSize: const Size(48, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          ),
+          shape: const StadiumBorder(),
           textStyle: AppText.button,
         ),
       ),
@@ -102,9 +100,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.line),
           minimumSize: const Size(48, AppSpacing.touch),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-          ),
+          shape: const StadiumBorder(),
           textStyle: AppText.button,
         ),
       ),

@@ -66,14 +66,14 @@ class AppButton extends StatelessWidget {
           foregroundColor: colors.$2,
           disabledBackgroundColor: AppColors.line,
           disabledForegroundColor: AppColors.muted,
-          elevation: tone == AppButtonTone.primary && enabled ? 0 : 0,
+          elevation: 0,
           shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            side: tone == AppButtonTone.ghost
-                ? const BorderSide(color: AppColors.line)
-                : BorderSide.none,
-          ),
+          // Fully stadium / pill ends (not mild 12–16 radius).
+          shape: tone == AppButtonTone.ghost
+              ? const StadiumBorder(
+                  side: BorderSide(color: AppColors.line),
+                )
+              : const StadiumBorder(),
           textStyle: AppText.button,
         ),
         child: child,
