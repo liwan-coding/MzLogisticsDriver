@@ -3,6 +3,8 @@ class ApiEndpoints {
 
   static const String login = '/auth/login';
   static const String activateDriver = '/auth/driver/activate';
+  static const String driverRegistrationCode = '/auth/register/driver/code';
+  static const String verifyDriverRegistration = '/auth/register/driver/verify';
   static const String logout = '/auth/logout';
   static const String me = '/auth/me';
   static const String dashboard = '/dashboard';

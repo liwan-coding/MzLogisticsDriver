@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/activate_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/providers/auth_controller.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/pod/presentation/pod_form_screen.dart';
@@ -28,12 +29,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null;
       }
       final loggedIn = auth.valueOrNull != null;
-      final loggingIn = state.matchedLocation == '/login';
-      final activating = state.matchedLocation == '/activate';
-      if (!loggedIn && !loggingIn && !activating) {
+      final isAuthPage = const ['/login', '/activate', '/register']
+          .contains(state.matchedLocation);
+      if (!loggedIn && !isAuthPage) {
         return '/login';
       }
-      if (loggedIn && (loggingIn || activating)) {
+      if (loggedIn && isAuthPage) {
         return '/trips';
       }
       return null;
@@ -46,6 +47,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/activate',
         builder: (context, state) => const ActivateScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: '/trips/:id',
